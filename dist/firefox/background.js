@@ -24,14 +24,23 @@ function revise(merged, addMissing = false) {
   return { ...merged, snippets: lib.upgrade(merged.snippets ?? [], merged.deleted ?? {}, { addMissing }).snippets };
 }
 
+// Recoloca atalhos padrão que sumiram da lista salva (ex.: /drge), sem trazer de volta os que o médico excluiu
+async function ensureLibrary() {
+  const lib = globalThis.ARCANJO_LIBRARY;
+  if (!lib) return;
+  const { snippets = [], deleted = {}, settings = {} } = await api.storage.local.get(["snippets", "deleted", "settings"]);
+  if (!snippets.length) return;
+  const up = lib.upgrade(snippets, deleted);
+  if (up.added.length || up.updated.length || (settings.libraryVersion ?? 0) < lib.version) {
+    await api.storage.local.set({ snippets: up.snippets, settings: { ...settings, libraryVersion: lib.version } });
+  }
+}
+
+api.runtime.onStartup.addListener(() => void ensureLibrary());
+
 api.runtime.onInstalled.addListener(async ({ reason }) => {
   if (reason === "update") {
-    const lib = globalThis.ARCANJO_LIBRARY;
-    const { snippets = [], deleted = {}, settings = {} } = await api.storage.local.get(["snippets", "deleted", "settings"]);
-    if (lib && snippets.length && (settings.libraryVersion ?? 0) < lib.version) {
-      const up = lib.upgrade(snippets, deleted);
-      await api.storage.local.set({ snippets: up.snippets, settings: { ...settings, libraryVersion: lib.version } });
-    }
+    await ensureLibrary();
     return;
   }
   if (reason !== "install") return;

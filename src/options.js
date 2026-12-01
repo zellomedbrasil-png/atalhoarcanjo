@@ -173,10 +173,10 @@ async function start() {
       }
       changed = true;
     }
-    // Traz atalhos novos da biblioteca e atualiza os padrões que o médico nunca editou (uma vez por versão)
+    // Recoloca atalhos padrão que faltam (exceto os excluídos pelo médico) e atualiza os que ele nunca editou
     const lib = globalThis.ARCANJO_LIBRARY;
-    if (lib && (data.settings?.libraryVersion ?? 0) < lib.version) {
-      const up = lib.upgrade(snippets, localDel);
+    const up = lib?.upgrade(snippets, localDel);
+    if (lib && (up.added.length || up.updated.length || (data.settings?.libraryVersion ?? 0) < lib.version)) {
       snippets = up.snippets;
       libraryUpgrade = up;
       data.settings = { ...(data.settings ?? {}), libraryVersion: lib.version };

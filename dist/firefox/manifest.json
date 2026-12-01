@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Atalhos Arcanjo: Expansor de Texto Médico & Snippets (100% Liberado)",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Digite um atalho curto e expanda textos completos, condicionais, calculadoras médicas (IMC, ClCr, FIB-4), menus e datas. 100% em português, ilimitado e privado.",
   "permissions": [
     "storage",
@@ -43,6 +43,7 @@
       "js": [
         "template.js",
         "html.js",
+        "prefix-guard.js",
         "content.js"
       ],
       "all_frames": true,
