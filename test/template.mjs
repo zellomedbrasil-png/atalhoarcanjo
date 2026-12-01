@@ -160,6 +160,25 @@ check("/cam positivo com 1 + 2 + 4", renderStarter("/cam", { "Critério 1 (iníc
 check("/cam negativo sem desatenção", renderStarter("/cam", { "Critério 1 (início agudo e flutuante)": "Presente", "Critério 4 (nível de consciência alterado)": "Presente" }).includes("CAM negativo"), true);
 check("/vitd ataque + manutenção por padrão", renderStarter("/vitd").includes("50.000 UI") && renderStarter("/vitd").includes("7.000 UI"), true);
 check("/demencia com memantina traz titulação", renderStarter("/demencia", { Medicamento: "Memantina" }).includes("Semana 1: 1/2 comprimido"), true);
+// 8. Clínica médica (mesma organização, em pastas próprias)
+check("clínica médica tem escalas, exames, tratamentos e orientações próprios", [inFolder(/^01\. /).length >= 10, inFolder(/^01\.1\./).length, inFolder(/^01\.2\./).length, inFolder(/^01\.3\./).length >= 5], [true, 12, 12, true]);
+check("atalhos de clínica médica não falam de idoso no nome nem vão para gastro/geriatria", STARTERS.filter((s) => /^01/.test(s.folder) && /idoso|geri|gastro/i.test(s.label + s.folder)).map((s) => s.shortcut), []);
+check("/checkup foi para Pedidos de Exames da clínica", byKey("/checkup").folder, "01.1. Clínica Médica · Pedidos de Exames");
+check("/ckdepi mulher 72 anos, creatinina 1,1: TFG 53 (G3a)", renderStarter("/ckdepi", { Idade: "72", Sexo: "Feminino", Creatinina: "1.1" }).includes("TFG estimada: 53 mL/min/1,73 m² — G3a"), true);
+check("/ckdepi homem 50 anos, creatinina 1,0: TFG 92 (G1)", renderStarter("/ckdepi", { Idade: "50", Sexo: "Masculino", Creatinina: "1.0" }).includes("TFG estimada: 92 mL/min/1,73 m² — G1"), true);
+check("/ckdepi sem dados não calcula", renderStarter("/ckdepi").includes("preencher idade e creatinina"), true);
+check("/phq9 com 16 pontos e item 9 positivo: alerta de suicídio", (() => { const t = renderStarter("/phq9", { "Pontuação PHQ-9 (0 a 27)": "16", "Item 9": "Positivo" }); return t.includes("moderadamente grave") && t.includes("ITEM 9 POSITIVO"); })(), true);
+check("/gad7 com 11 pontos: moderada", renderStarter("/gad7", { "Pontuação GAD-7 (0 a 21)": "11" }).includes("ansiedade moderada"), true);
+check("/curb65 com 3 critérios: internação", renderStarter("/curb65", { "Confusão mental": "Sim", "FR 30 ou mais": "Sim", "Idade 65 ou mais": "Sim" }).includes("3 / 5 — pneumonia grave"), true);
+check("/cha2ds2va HAS + diabetes = 2: anticoagular", renderStarter("/cha2ds2va", { "H Hipertensão (1 ponto)": "1", "D Diabetes (1 ponto)": "1" }).includes("2 — anticoagulação oral recomendada"), true);
+check("/hasbled 3 pontos: alto risco", renderStarter("/hasbled", { "A Renal": "1", "E Idade acima de 65": "1", "D Medicamentos": "1" }).includes("3 — alto risco de sangramento"), true);
+check("/has padrão: losartana + anlodipino", (() => { const t = renderStarter("/has"); return t.includes("1. Losartana potássica 50 mg") && t.includes("2. Besilato de anlodipino 5 mg"); })(), true);
+check("/has com enalapril", renderStarter("/has", { "Anti-hipertensivo": "Enalapril 10 mg" }).includes("Maleato de enalapril 10 mg"), true);
+check("/dm2 com iSGLT2 marcado inclui dapagliflozina", renderStarter("/dm2", { "Associar iSGLT2 (dapagliflozina)": true }).includes("2. Dapagliflozina 10 mg"), true);
+check("/dislipidemia atorvastatina 40", renderStarter("/dislipidemia", { Estatina: "Atorvastatina 40 mg" }).includes("Atorvastatina cálcica 40 mg"), true);
+check("/hipotireoidismo escreve a dose escolhida", renderStarter("/hipotireoidismo", { "Dose de levotiroxina": "88 mcg" }).includes("Levotiroxina sódica 88 mcg"), true);
+check("/faringite com penicilina benzatina é intramuscular", renderStarter("/faringite", { Antibiótico: "Penicilina benzatina 1.200.000 UI dose única" }).startsWith("Uso intramuscular"), true);
+
 check("/desmame.bzd usa o remédio informado", renderStarter("/desmame.bzd", { "Benzodiazepínico em uso": "Alprazolam 1 mg" }).startsWith("DESMAME DE Alprazolam 1 mg"), true);
 
 console.log(failed ? `\n✘ ${failed} teste(s) falharam` : `\n✔ Todos os ${n} testes passaram com sucesso!`);

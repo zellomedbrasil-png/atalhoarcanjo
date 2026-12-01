@@ -5,6 +5,10 @@
 (function (root) {
   "use strict";
 
+  const CM = "01. Clínica Médica & Alto Fluxo";
+  const CEX = "01.1. Clínica Médica · Pedidos de Exames";
+  const CRX = "01.2. Clínica Médica · Tratamentos";
+  const CPT = "01.3. Clínica Médica · Orientações ao Paciente";
   const EX = "02.1. Gastro · Pedidos de Exames";
   const RX = "02.2. Gastro · Tratamentos";
   const PT = "02.3. Gastro · Orientações ao Paciente";
@@ -186,7 +190,7 @@ Paciente comparece para atendimento referindo: {formparagraph: name=Queixa e HDA
     {
       shortcut: "/checkup",
       label: "Solicitação de Exames — Check-up Laboratorial Completo",
-      folder: "01. Clínica Médica & Alto Fluxo",
+      folder: CEX,
       text:
 `SOLICITAÇÃO DE EXAMES COMPLEMENTARES ({formmenu: name=Perfil; default=Check-up Clínico Completo; Check-up Metabólico e Hepático; Check-up Geriátrico / Vitaminas}):
 
@@ -205,6 +209,598 @@ Paciente comparece para atendimento referindo: {formparagraph: name=Queixa e HDA
 • HBsAg, Anti-HBc total, Anti-HBs, Anti-HCV, HIV 1/2 e VDRL{endformtoggle}{formtoggle: name=Incluir USG de Abdome Total e ECG; default=yes}
 • Ultrassonografia de Abdome Total
 • Eletrocardiograma (ECG) de repouso{endformtoggle}{cursor}`
+    },
+
+    // ---- 01. Clínica Médica · Escalas e calculadoras (pontuação e interpretação automáticas) ----
+    {
+      shortcut: "/ckdepi",
+      label: "TFG estimada CKD-EPI 2021 (sem raça) + estágio KDIGO — usa idade, sexo e creatinina do painel",
+      folder: CM,
+      text:
+`FUNÇÃO RENAL — TFG ESTIMADA (CKD-EPI 2021):
+• Idade: {formtext: name=Idade; default=} anos | Sexo: {formmenu: name=Sexo; default=Feminino; Masculino} | Creatinina: {formtext: name=Creatinina; default=} mg/dL
+• TFG estimada: {if: Idade = '' or Creatinina = ''}preencher idade e creatinina.{else}{=round(142 * pow(min(Creatinina / (Sexo = 'Feminino' ? 0.7 : 0.9), 1), Sexo = 'Feminino' ? -0.241 : -0.302) * pow(max(Creatinina / (Sexo = 'Feminino' ? 0.7 : 0.9), 1), -1.2) * pow(0.9938, Idade) * (Sexo = 'Feminino' ? 1.012 : 1))} mL/min/1,73 m² — {=estagioDrc(142 * pow(min(Creatinina / (Sexo = 'Feminino' ? 0.7 : 0.9), 1), Sexo = 'Feminino' ? -0.241 : -0.302) * pow(max(Creatinina / (Sexo = 'Feminino' ? 0.7 : 0.9), 1), -1.2) * pow(0.9938, Idade) * (Sexo = 'Feminino' ? 1.012 : 1))}{endif}
+• Estadiamento completo da DRC exige também a albuminúria (relação albumina/creatinina urinária) e persistência por mais de 3 meses.{cursor}`
+    },
+    {
+      shortcut: "/phq9",
+      label: "PHQ-9 — rastreio de depressão (pontuação, gravidade e alerta do item 9)",
+      folder: CM,
+      text:
+`PHQ-9: {formtext: name=Pontuação PHQ-9 (0 a 27); default=} / 27 pontos
+Interpretação: {if: Pontuação PHQ-9 (0 a 27) = ''}preencher a pontuação.{elseif: Pontuação PHQ-9 (0 a 27) >= 20}depressão grave (20 a 27).{elseif: Pontuação PHQ-9 (0 a 27) >= 15}depressão moderadamente grave (15 a 19).{elseif: Pontuação PHQ-9 (0 a 27) >= 10}depressão moderada (10 a 14).{elseif: Pontuação PHQ-9 (0 a 27) >= 5}depressão leve (5 a 9).{else}sintomas mínimos (0 a 4).{endif}
+Item 9 (pensamentos de morte ou de se ferir): {formmenu: name=Item 9; default=Negativo; Positivo}{if: Item 9 = 'Positivo'}
+⚠ ITEM 9 POSITIVO — avaliar risco de suicídio na mesma consulta (plano, meios, tentativas prévias, rede de apoio).{endif}{cursor}`
+    },
+    {
+      shortcut: "/gad7",
+      label: "GAD-7 — rastreio de ansiedade (pontuação e gravidade)",
+      folder: CM,
+      text:
+`GAD-7: {formtext: name=Pontuação GAD-7 (0 a 21); default=} / 21 pontos
+Interpretação: {if: Pontuação GAD-7 (0 a 21) = ''}preencher a pontuação.{elseif: Pontuação GAD-7 (0 a 21) >= 15}ansiedade grave (15 a 21).{elseif: Pontuação GAD-7 (0 a 21) >= 10}ansiedade moderada (10 a 14) — provável transtorno de ansiedade; avaliar.{elseif: Pontuação GAD-7 (0 a 21) >= 5}ansiedade leve (5 a 9).{else}ansiedade mínima (0 a 4).{endif}{cursor}`
+    },
+    {
+      shortcut: "/curb65",
+      label: "CURB-65 — gravidade da pneumonia comunitária e local de tratamento",
+      folder: CM,
+      text:
+`CURB-65 — PNEUMONIA ADQUIRIDA NA COMUNIDADE:
+• Confusão mental: {formmenu: name=Confusão mental; default=Não; Sim}
+• Ureia > 50 mg/dL: {formmenu: name=Ureia acima de 50; default=Não; Sim}
+• Frequência respiratória ≥ 30 irpm: {formmenu: name=FR 30 ou mais; default=Não; Sim}
+• PAS < 90 ou PAD ≤ 60 mmHg: {formmenu: name=Hipotensão; default=Não; Sim}
+• Idade ≥ 65 anos: {formmenu: name=Idade 65 ou mais; default=Não; Sim}
+Pontuação: {=(Confusão mental = 'Sim' ? 1 : 0) + (Ureia acima de 50 = 'Sim' ? 1 : 0) + (FR 30 ou mais = 'Sim' ? 1 : 0) + (Hipotensão = 'Sim' ? 1 : 0) + (Idade 65 ou mais = 'Sim' ? 1 : 0)} / 5 — {if: (Confusão mental = 'Sim' ? 1 : 0) + (Ureia acima de 50 = 'Sim' ? 1 : 0) + (FR 30 ou mais = 'Sim' ? 1 : 0) + (Hipotensão = 'Sim' ? 1 : 0) + (Idade 65 ou mais = 'Sim' ? 1 : 0) >= 3}pneumonia grave: internação (avaliar UTI se 4 ou 5).{elseif: (Confusão mental = 'Sim' ? 1 : 0) + (Ureia acima de 50 = 'Sim' ? 1 : 0) + (FR 30 ou mais = 'Sim' ? 1 : 0) + (Hipotensão = 'Sim' ? 1 : 0) + (Idade 65 ou mais = 'Sim' ? 1 : 0) = 2}considerar internação ou tratamento supervisionado.{else}baixo risco: tratamento ambulatorial, se condições sociais e saturação permitirem.{endif}{cursor}`
+    },
+    {
+      shortcut: "/cha2ds2va",
+      label: "CHA₂DS₂-VA — risco de AVC na fibrilação atrial (ESC 2024, sem critério de sexo)",
+      folder: CM,
+      text:
+`CHA₂DS₂-VA — FIBRILAÇÃO ATRIAL:
+• Insuficiência cardíaca: {formmenu: name=C Insuficiência cardíaca (1 ponto); default=0; 1}
+• Hipertensão: {formmenu: name=H Hipertensão (1 ponto); default=0; 1}
+• Idade ≥ 75 anos: {formmenu: name=A2 Idade 75 ou mais (2 pontos); default=0; 2}
+• Diabetes: {formmenu: name=D Diabetes (1 ponto); default=0; 1}
+• AVC, AIT ou tromboembolismo prévio: {formmenu: name=S2 AVC ou AIT prévio (2 pontos); default=0; 2}
+• Doença vascular (IAM, doença arterial periférica, placa aórtica): {formmenu: name=V Doença vascular (1 ponto); default=0; 1}
+• Idade 65 a 74 anos: {formmenu: name=A Idade 65 a 74 (1 ponto); default=0; 1}
+Pontuação: {=C Insuficiência cardíaca (1 ponto) + H Hipertensão (1 ponto) + A2 Idade 75 ou mais (2 pontos) + D Diabetes (1 ponto) + S2 AVC ou AIT prévio (2 pontos) + V Doença vascular (1 ponto) + A Idade 65 a 74 (1 ponto)} — {if: C Insuficiência cardíaca (1 ponto) + H Hipertensão (1 ponto) + A2 Idade 75 ou mais (2 pontos) + D Diabetes (1 ponto) + S2 AVC ou AIT prévio (2 pontos) + V Doença vascular (1 ponto) + A Idade 65 a 74 (1 ponto) >= 2}anticoagulação oral recomendada.{elseif: C Insuficiência cardíaca (1 ponto) + H Hipertensão (1 ponto) + A2 Idade 75 ou mais (2 pontos) + D Diabetes (1 ponto) + S2 AVC ou AIT prévio (2 pontos) + V Doença vascular (1 ponto) + A Idade 65 a 74 (1 ponto) = 1}considerar anticoagulação oral (decisão compartilhada).{else}anticoagulação não indicada.{endif} Avaliar risco de sangramento (/hasbled).{cursor}`
+    },
+    {
+      shortcut: "/hasbled",
+      label: "HAS-BLED — risco de sangramento em anticoagulação",
+      folder: CM,
+      text:
+`HAS-BLED — RISCO DE SANGRAMENTO:
+• Hipertensão não controlada (PAS > 160 mmHg): {formmenu: name=H Hipertensão não controlada; default=0; 1}
+• Função renal alterada (diálise, transplante ou creatinina ≥ 2,3 mg/dL): {formmenu: name=A Renal; default=0; 1}
+• Função hepática alterada (cirrose ou bilirrubina > 2x e transaminases > 3x o normal): {formmenu: name=A Hepática; default=0; 1}
+• AVC prévio: {formmenu: name=S AVC prévio; default=0; 1}
+• Sangramento prévio ou predisposição: {formmenu: name=B Sangramento; default=0; 1}
+• INR lábil (em uso de varfarina): {formmenu: name=L INR lábil; default=0; 1}
+• Idade > 65 anos: {formmenu: name=E Idade acima de 65; default=0; 1}
+• Antiagregante ou anti-inflamatório: {formmenu: name=D Medicamentos; default=0; 1}
+• Álcool (≥ 8 doses por semana): {formmenu: name=D Álcool; default=0; 1}
+Pontuação: {=H Hipertensão não controlada + A Renal + A Hepática + S AVC prévio + B Sangramento + L INR lábil + E Idade acima de 65 + D Medicamentos + D Álcool} — {if: H Hipertensão não controlada + A Renal + A Hepática + S AVC prévio + B Sangramento + L INR lábil + E Idade acima de 65 + D Medicamentos + D Álcool >= 3}alto risco de sangramento: corrigir fatores modificáveis e acompanhar de perto (não contraindica por si só a anticoagulação).{else}risco de sangramento baixo a moderado.{endif}{cursor}`
+    },
+
+    // =========================================================================
+    // 01.1. CLÍNICA MÉDICA · PEDIDOS DE EXAMES (insere na hora, sem janela)
+    // =========================================================================
+    exame("/has.ex", "Hipertensão arterial — avaliação inicial e lesão de órgão-alvo · I10",
+`Solicito:
+
+Hemograma completo
+Glicemia de jejum e hemoglobina glicada
+Colesterol total e frações, triglicerídeos
+Creatinina (com TFG estimada)
+Sódio e potássio
+Ácido úrico
+Urina tipo I (EAS)
+Relação albumina/creatinina em amostra isolada de urina
+Eletrocardiograma de repouso
+
+Hipótese diagnóstica: hipertensão arterial sistêmica (I10)
+
+Observação: confirmar o diagnóstico com MAPA ou MRPA quando possível. Hipertensão resistente, de início abrupto ou com potássio baixo: investigar causas secundárias (aldosteronismo primário, doença renal, apneia do sono).`, CEX),
+
+    exame("/dm.ex", "Diabetes tipo 2 — diagnóstico e seguimento (rim, olhos, pés) · E11.9",
+`Solicito:
+
+Glicemia de jejum
+Hemoglobina glicada
+Colesterol total e frações, triglicerídeos
+Creatinina (com TFG estimada)
+Relação albumina/creatinina em amostra isolada de urina
+Potássio
+TGO (AST) e TGP (ALT)
+Vitamina B12 (se uso de metformina)
+Urina tipo I (EAS)
+Eletrocardiograma de repouso
+Mapeamento de retina (fundoscopia)
+
+Hipótese diagnóstica: diabetes mellitus tipo 2 (E11.9)
+
+Observação: hemoglobina glicada a cada 3 meses até a meta e depois a cada 6 meses. Albuminúria, creatinina e fundo de olho anualmente. Exame dos pés com monofilamento em toda consulta anual.`, CEX),
+
+    exame("/dislipidemia.ex", "Dislipidemia — perfil lipídico e causas secundárias · E78.5",
+`Solicito:
+
+Colesterol total e frações (HDL, LDL e não-HDL)
+Triglicerídeos
+Glicemia de jejum e hemoglobina glicada
+TSH
+Creatinina
+TGO (AST) e TGP (ALT)
+CPK (se for iniciar estatina com sintomas musculares prévios)
+Lipoproteína (a) (1 vez na vida, se história familiar de doença cardiovascular precoce)
+
+Hipótese diagnóstica: dislipidemia (E78.5)
+
+Observação: o jejum não é obrigatório, exceto se triglicerídeos > 440 mg/dL. LDL ≥ 190 mg/dL: pensar em hipercolesterolemia familiar. Repetir o perfil 6 a 12 semanas após iniciar ou ajustar o tratamento.`, CEX),
+
+    exame("/tireoide.ex", "Tireoide — função, anticorpos e ultrassonografia · E03.9 / E05.9",
+`Solicito:
+
+TSH
+T4 livre
+Anti-TPO
+Anti-tireoglobulina
+TRAb (se TSH suprimido)
+Ultrassonografia de tireoide (se nódulo palpável ou bócio)
+
+Hipótese diagnóstica: disfunção tireoidiana a esclarecer (E03.9 / E05.9)
+
+Observação: TSH alterado com T4 livre normal: repetir em 6 a 12 semanas antes de tratar (exceto gestação). Nódulo ≥ 1 cm com características suspeitas: punção aspirativa conforme classificação TI-RADS.`, CEX),
+
+    exame("/obesidade.ex", "Obesidade — avaliação metabólica antes do tratamento · E66.9",
+`Solicito:
+
+Hemograma completo
+Glicemia de jejum, hemoglobina glicada e insulina de jejum
+Colesterol total e frações, triglicerídeos
+TGO (AST), TGP (ALT) e gama-GT
+Creatinina e ácido úrico
+TSH e T4 livre
+Vitamina D (25-OH) e vitamina B12
+Ultrassonografia de abdome total
+
+Hipótese diagnóstica: obesidade (E66.9)
+
+Observação: registrar peso, IMC e circunferência abdominal. Rastrear apneia do sono (ronco, sonolência diurna) e esteatose hepática. Suspeita de Cushing: cortisol salivar noturno ou teste de supressão com dexametasona.`, CEX),
+
+    exame("/drc.ex", "Doença renal crônica — estadiamento e complicações · N18.9",
+`Solicito:
+
+Creatinina (com TFG estimada) e ureia
+Relação albumina/creatinina em amostra isolada de urina
+Urina tipo I (EAS)
+Sódio, potássio, cálcio e fósforo
+PTH
+Vitamina D (25-OH)
+Gasometria venosa (bicarbonato)
+Hemograma completo
+Ferritina e saturação de transferrina
+Glicemia de jejum e hemoglobina glicada
+Colesterol total e frações, triglicerídeos
+Ultrassonografia de rins e vias urinárias
+
+Hipótese diagnóstica: doença renal crônica (N18.9)
+
+Observação: estadiar pela TFG (/ckdepi) e pela albuminúria. TFG < 30, queda rápida da função, albuminúria > 300 mg/g ou hematúria glomerular: encaminhar ao nefrologista.`, CEX),
+
+    exame("/preop.ex", "Avaliação pré-operatória (cirurgia eletiva) · Z01.8",
+`Solicito:
+
+Hemograma completo
+Coagulograma (TP/INR e TTPa)
+Glicemia de jejum
+Creatinina
+Sódio e potássio
+Eletrocardiograma de repouso
+Radiografia de tórax (se doença cardiopulmonar ou sintomas)
+
+Indicação: avaliação pré-operatória (Z01.8)
+
+Observação: ajustar os exames ao porte da cirurgia e às doenças do paciente (hemoglobina glicada se diabetes; teste de gravidez em mulheres em idade fértil). Orientar suspensão de anticoagulantes, antiagregantes e medicamentos para diabetes/emagrecimento (semaglutida, tirzepatida) conforme a cirurgia.`, CEX),
+
+    exame("/fadiga.ex", "Cansaço e fadiga — investigação inicial · R53",
+`Solicito:
+
+Hemograma completo
+Ferritina
+Vitamina B12
+Vitamina D (25-OH)
+Glicemia de jejum e hemoglobina glicada
+TSH e T4 livre
+Creatinina e ureia
+Sódio, potássio e cálcio
+TGO (AST) e TGP (ALT)
+PCR (proteína C reativa) e VHS
+Urina tipo I (EAS)
+
+Hipótese diagnóstica: fadiga a esclarecer (R53)
+
+Observação: rastrear depressão e ansiedade (/phq9, /gad7), apneia do sono, uso de álcool e medicações. Perda de peso, febre, sudorese noturna ou adenomegalias: ampliar investigação.`, CEX),
+
+    exame("/itu.ex", "Infecção urinária — urina tipo I e urocultura · N39.0",
+`Solicito:
+
+Urina tipo I (EAS)
+Urocultura com antibiograma
+
+Hipótese diagnóstica: infecção do trato urinário (N39.0)
+
+Observação: cistite não complicada na mulher dispensa urocultura de rotina. Solicitar urocultura em homens, gestantes, recorrência, falha de tratamento, febre ou dor lombar. Coletar antes de iniciar o antibiótico (jato médio, primeira urina da manhã ou após 2 horas sem urinar).`, CEX),
+
+    exame("/ist.ex", "Rastreio de infecções sexualmente transmissíveis · Z11.3",
+`Solicito:
+
+Anti-HIV 1 e 2 (mediante consentimento do paciente)
+VDRL (ou teste treponêmico)
+HBsAg
+Anti-HBs
+Anti-HBc total
+Anti-HCV
+Pesquisa de Chlamydia trachomatis e Neisseria gonorrhoeae por PCR (urina de primeiro jato ou swab)
+
+Indicação: rastreamento de infecções sexualmente transmissíveis (Z11.3)
+
+Observação: VDRL reagente → teste treponêmico confirmatório e titulação. Anti-HBs negativo com HBsAg negativo: vacinar contra hepatite B. Avaliar indicação de PrEP para HIV.`, CEX),
+
+    exame("/gota.ex", "Gota e hiperuricemia — ácido úrico e função renal · M10.9",
+`Solicito:
+
+Ácido úrico
+Creatinina (com TFG estimada) e ureia
+Hemograma completo
+PCR (proteína C reativa) e VHS
+Glicemia de jejum e hemoglobina glicada
+Colesterol total e frações, triglicerídeos
+TGO (AST) e TGP (ALT)
+Radiografia das articulações acometidas
+
+Hipótese diagnóstica: gota (M10.9)
+
+Observação: o ácido úrico pode estar normal durante a crise; repetir 2 a 4 semanas depois. Diagnóstico de certeza pela punção articular com cristais de urato. Meta com alopurinol: ácido úrico < 6 mg/dL (< 5 se tofos).`, CEX),
+
+    // =========================================================================
+    // 01.2. CLÍNICA MÉDICA · TRATAMENTOS (janela rápida: Enter insere; resumo clínico opcional)
+    // =========================================================================
+    tratamento("/has", "Hipertensão arterial — anti-hipertensivo inicial (escolha na janela)",
+`Hipertensão arterial (PA ≥ 140/90 mmHg confirmada). Estágio 1 de baixo risco: mudança de estilo de vida por 3 a 6 meses pode preceder o remédio. Estágio 1 de alto risco e estágios 2 e 3: iniciar medicação; combinação em dose baixa é preferida na maioria (Diretriz Brasileira de Hipertensão). Meta geral < 130/80 mmHg se tolerada. IECA/BRA: dosar potássio e creatinina em 2 a 4 semanas; contraindicados na gestação; nunca associar IECA com BRA. Tosse seca com enalapril: trocar por losartana. Exames: /has.ex.`,
+`Uso oral
+
+{note}{formmenu: name=Anti-hipertensivo; default=Losartana 50 mg + anlodipino 5 mg (combinação); Losartana 50 mg; Enalapril 10 mg; Anlodipino 5 mg; Losartana 50 mg + hidroclorotiazida 12,5 mg}{endnote}{if: Anti-hipertensivo contains 'anlodipino 5 mg (combinação)'}1. Losartana potássica 50 mg ........ 30 comprimidos
+   Tomar 1 comprimido pela manhã, de uso contínuo.
+
+2. Besilato de anlodipino 5 mg ........ 30 comprimidos
+   Tomar 1 comprimido pela manhã, de uso contínuo.{elseif: Anti-hipertensivo contains 'hidroclorotiazida'}1. Losartana potássica 50 mg + hidroclorotiazida 12,5 mg ........ 30 comprimidos
+   Tomar 1 comprimido pela manhã, de uso contínuo.{elseif: Anti-hipertensivo contains 'Enalapril'}1. Maleato de enalapril 10 mg ........ 60 comprimidos
+   Tomar 1 comprimido de 12 em 12 horas, de uso contínuo.{elseif: Anti-hipertensivo contains 'Anlodipino'}1. Besilato de anlodipino 5 mg ........ 30 comprimidos
+   Tomar 1 comprimido pela manhã, de uso contínuo.{else}1. Losartana potássica 50 mg ........ 30 comprimidos
+   Tomar 1 comprimido pela manhã, de uso contínuo.{endif}
+
+Orientações:
+- Tomar todos os dias, mesmo com a pressão normal; não suspender por conta própria.
+- Reduzir o sal (menos de 1 colher de chá por dia, somando tudo) e alimentos industrializados.
+- Atividade física 150 minutos por semana; perder peso se necessário; evitar álcool e cigarro.
+- Medir a pressão em casa e anotar os valores para trazer no retorno.
+- Retorno em 4 semanas.`, CRX),
+
+    tratamento("/dm2", "Diabetes tipo 2 — metformina com titulação (+ iSGLT2 opcional na janela)",
+`Diabetes tipo 2. Metformina é a base (começar com dose baixa e subir para reduzir efeitos digestivos; liberação prolongada é mais bem tolerada). Contraindicada se TFG < 30; TFG 30 a 45: máximo 1 g/dia. Suspender em contraste iodado se TFG < 45, em cirurgias e em quadros agudos graves. Dosar B12 periodicamente. iSGLT2 (dapagliflozina, empagliflozina) acrescenta proteção cardiovascular e renal (indicar se doença cardiovascular, insuficiência cardíaca ou DRC); risco de infecção genital e cetoacidose euglicêmica; suspender 3 dias antes de cirurgias. Meta individual de HbA1c, em geral < 7%. Exames: /dm.ex.`,
+`Uso oral
+
+1. Cloridrato de metformina 500 mg, liberação prolongada (Glifage XR, genérico) ........ 120 comprimidos
+   Semana 1: 1 comprimido no jantar. Semana 2: 2 comprimidos no jantar. Semana 3: 3 comprimidos no jantar. A partir da semana 4: 4 comprimidos (2 g) no jantar, de uso contínuo.
+
+{formtoggle: name=Associar iSGLT2 (dapagliflozina); default=no}2. Dapagliflozina 10 mg (Forxiga, genérico) ........ 30 comprimidos
+   Tomar 1 comprimido pela manhã, de uso contínuo.
+
+{endformtoggle}Orientações:
+- Tomar a metformina junto com a refeição; gases e fezes amolecidas no início costumam passar.
+- Reduzir açúcar, doces, refrigerante, suco e farinha branca; preferir verduras, legumes, proteínas e grãos integrais.
+- Atividade física regular: caminhada de 30 minutos, 5 vezes por semana.
+- Cuidar dos pés todos os dias e não andar descalço.{if: Associar iSGLT2 (dapagliflozina)}
+- Com a dapagliflozina: beber bastante água e manter boa higiene íntima; suspender e procurar atendimento se vômitos, dor abdominal ou mal-estar intenso.{endif}
+- Retorno em 3 meses com hemoglobina glicada.`, CRX),
+
+    tratamento("/dislipidemia", "Dislipidemia — estatina (escolha a estatina e a dose na janela)",
+`Dislipidemia. A meta de LDL depende do risco cardiovascular: muito alto risco < 50 mg/dL; alto < 70; intermediário < 100; baixo < 130 (Diretriz Brasileira de Dislipidemias). Estatina de alta potência: atorvastatina 40-80 mg ou rosuvastatina 20-40 mg. Dor muscular: dosar CPK; suspender se CPK > 10x o normal ou sintomas intoleráveis. Repetir perfil lipídico e transaminases em 6 a 12 semanas. Fora da meta com estatina máxima tolerada: associar ezetimiba 10 mg. Exames: /dislipidemia.ex.`,
+`Uso oral
+
+{note}{formmenu: name=Estatina; default=Rosuvastatina 10 mg; Rosuvastatina 20 mg; Atorvastatina 20 mg; Atorvastatina 40 mg; Atorvastatina 80 mg}{endnote}{if: Estatina contains 'Rosuvastatina 20'}1. Rosuvastatina cálcica 20 mg ........ 30 comprimidos
+   Tomar 1 comprimido ao dia, sempre no mesmo horário, de uso contínuo.{elseif: Estatina contains 'Rosuvastatina'}1. Rosuvastatina cálcica 10 mg ........ 30 comprimidos
+   Tomar 1 comprimido ao dia, sempre no mesmo horário, de uso contínuo.{elseif: Estatina contains '80'}1. Atorvastatina cálcica 80 mg ........ 30 comprimidos
+   Tomar 1 comprimido à noite, de uso contínuo.{elseif: Estatina contains '40'}1. Atorvastatina cálcica 40 mg ........ 30 comprimidos
+   Tomar 1 comprimido à noite, de uso contínuo.{else}1. Atorvastatina cálcica 20 mg ........ 30 comprimidos
+   Tomar 1 comprimido à noite, de uso contínuo.{endif}
+
+Orientações:
+- Reduzir frituras, carnes gordas, embutidos, manteiga, doces e ultraprocessados.
+- Preferir peixes, azeite, castanhas, aveia, frutas, verduras e legumes.
+- Atividade física regular; parar de fumar.
+- Avisar se dor muscular forte, fraqueza ou urina escura.
+- Repetir os exames em 6 a 12 semanas.`, CRX),
+
+    tratamento("/hipotireoidismo", "Hipotireoidismo — levotiroxina (escolha a dose na janela)",
+`Hipotireoidismo primário. Dose plena estimada de levotiroxina: cerca de 1,6 mcg/kg/dia em adulto jovem sem cardiopatia. Cardiopata ou idoso: começar com 25 a 50 mcg e subir 12,5 a 25 mcg a cada 4 a 6 semanas. Hipotireoidismo subclínico: tratar se TSH > 10 mU/L, ou entre 4,5 e 10 com sintomas, anti-TPO positivo ou desejo de gestação. Controle com TSH em 6 a 8 semanas após cada ajuste. Ferro, cálcio, IBP e colestiramina reduzem a absorção. Exames: /tireoide.ex.`,
+`Uso oral
+
+1. Levotiroxina sódica {formmenu: name=Dose de levotiroxina; default=50 mcg; 25 mcg; 75 mcg; 88 mcg; 100 mcg; 112 mcg; 125 mcg; 150 mcg} (Euthyrox, Synthroid, Puran T4, genérico) ........ 30 comprimidos
+   Tomar 1 comprimido pela manhã, em jejum, com água, 30 a 60 minutos antes do café, de uso contínuo.
+
+Orientações:
+- Tomar todos os dias no mesmo horário; não trocar de marca sem avisar.
+- Separar de cálcio, ferro, antiácido e leite por pelo menos 4 horas.
+- Avisar se palpitação, tremor, insônia ou perda de peso rápida.
+- Repetir TSH em 6 a 8 semanas.`, CRX),
+
+    tratamento("/itu", "Cistite não complicada na mulher — fosfomicina ou nitrofurantoína (escolha na janela)",
+`Cistite aguda não complicada na mulher não gestante (disúria, polaciúria, urgência, sem febre e sem dor lombar). Não é cistite simples — e pede urocultura e outro esquema: homem, gestante, febre, dor lombar (pielonefrite), sonda, imunossupressão ou recorrência. Nitrofurantoína: evitar se TFG < 30. Fenazopiridina só alivia a dor (deixa a urina laranja) e não trata a infecção. Antibióticos: receita em 2 vias. Exames se necessário: /itu.ex.`,
+`Uso oral
+
+{note}{formmenu: name=Antibiótico; default=Fosfomicina 3 g dose única; Nitrofurantoína 100 mg por 5 dias}{endnote}{if: Antibiótico contains 'Nitrofurantoína'}1. Nitrofurantoína 100 mg (Macrodantina, genérico) ........ 20 cápsulas
+   Tomar 1 cápsula de 6 em 6 horas, após as refeições, por 5 dias.{else}1. Fosfomicina trometamol 3 g, sachê (Monuril, genérico) ........ 1 sachê
+   Diluir o sachê em 1/2 copo de água e tomar em dose única, à noite, com a bexiga vazia, após urinar.{endif}
+
+{formtoggle: name=Associar fenazopiridina para dor; default=yes}2. Cloridrato de fenazopiridina 200 mg (Pyridium) ........ 6 comprimidos
+   Tomar 1 comprimido de 8 em 8 horas, se ardência, por no máximo 2 dias.
+
+{endformtoggle}Orientações:
+- Beber bastante água e não segurar a urina.
+- Procurar atendimento se febre, calafrios, dor nas costas, vômitos ou se não melhorar em 48 a 72 horas.`, CRX),
+
+    tratamento("/ivas", "Resfriado comum / infecção viral das vias aéreas — tratamento sintomático",
+`Infecção viral das vias aéreas superiores (resfriado comum): coriza, obstrução nasal, dor de garganta leve, tosse, febre baixa; melhora em 7 a 10 dias. Antibiótico não indicado. Reavaliar se febre alta persistente, falta de ar, piora após melhora inicial ou sintomas por mais de 10 dias (pensar em sinusite bacteriana ou pneumonia).`,
+`Uso oral
+
+1. Dipirona 500 mg ........ 1 caixa
+   Tomar 1 a 2 comprimidos de 6 em 6 horas, se dor ou febre.
+
+Uso nasal
+
+2. Cloreto de sódio 0,9% (soro fisiológico) ........ 1 frasco
+   Aplicar 3 a 5 mL em cada narina, 4 a 6 vezes ao dia, para lavagem nasal.
+
+Orientações:
+- Repouso, boa hidratação e alimentação leve.
+- Mel (1 colher de chá) pode aliviar a tosse.
+- Lavar as mãos com frequência e cobrir a boca ao tossir.
+- Procurar atendimento se falta de ar, febre alta por mais de 3 dias, dor no peito ou piora depois de ter melhorado.`, CRX),
+
+    tratamento("/sinusite", "Rinossinusite bacteriana aguda — amoxicilina ou doxiciclina (escolha na janela)",
+`Rinossinusite bacteriana aguda: sintomas por mais de 10 dias sem melhora, piora após melhora inicial (dupla piora) ou quadro grave (febre ≥ 39 °C com secreção purulenta e dor facial por 3 a 4 dias). Antes disso, a maioria é viral e não precisa de antibiótico. Amoxicilina é a 1ª linha; amoxicilina-clavulanato se uso recente de antibiótico ou falha; doxiciclina se alergia à penicilina. Antibióticos: receita em 2 vias.`,
+`Uso oral
+
+{note}{formmenu: name=Antibiótico; default=Amoxicilina 875 mg; Amoxicilina + clavulanato 875/125 mg; Doxiciclina 100 mg (alergia à penicilina)}{endnote}{if: Antibiótico contains 'clavulanato'}1. Amoxicilina 875 mg + clavulanato de potássio 125 mg (Clavulin BD, genérico) ........ 14 comprimidos
+   Tomar 1 comprimido de 12 em 12 horas, junto às refeições, por 7 dias.{elseif: Antibiótico contains 'Doxiciclina'}1. Doxiciclina 100 mg (Vibramicina, genérico) ........ 14 comprimidos
+   Tomar 1 comprimido de 12 em 12 horas, com água, sem deitar por 30 minutos, por 7 dias.{else}1. Amoxicilina 875 mg (Amoxil BD, genérico) ........ 14 comprimidos
+   Tomar 1 comprimido de 12 em 12 horas, por 7 dias.{endif}
+
+Uso nasal
+
+2. Cloreto de sódio 0,9% (soro fisiológico) ........ 1 frasco
+   Aplicar 5 a 10 mL em cada narina, 3 a 4 vezes ao dia, para lavagem nasal.
+
+Uso oral
+
+3. Dipirona 500 mg ........ 1 caixa
+   Tomar 1 a 2 comprimidos de 6 em 6 horas, se dor ou febre.
+
+Orientações:
+- Usar o antibiótico até o fim, mesmo que melhore antes.
+- Procurar atendimento se inchaço ou vermelhidão ao redor dos olhos, alteração da visão, dor de cabeça forte ou rigidez de nuca.`, CRX),
+
+    tratamento("/faringite", "Faringoamigdalite estreptocócica — amoxicilina, penicilina benzatina ou azitromicina",
+`Faringoamigdalite bacteriana (estreptocócica): febre, exsudato amigdaliano, adenomegalia cervical dolorosa, ausência de tosse (Centor/McIsaac ≥ 3, de preferência com teste rápido). Coriza, tosse, rouquidão e conjuntivite sugerem quadro viral, sem antibiótico. Tratar por 10 dias para prevenir febre reumática; penicilina benzatina garante adesão. Azitromicina só na alergia à penicilina. Antibióticos: receita em 2 vias.`,
+`{note}{formmenu: name=Antibiótico; default=Amoxicilina 500 mg por 10 dias; Penicilina benzatina 1.200.000 UI dose única; Azitromicina 500 mg (alergia à penicilina)}{endnote}{if: Antibiótico contains 'Penicilina'}Uso intramuscular
+
+1. Benzilpenicilina benzatina 1.200.000 UI (Benzetacil, genérico) ........ 1 frasco-ampola
+   Aplicar 1 frasco-ampola por via intramuscular profunda, em dose única.{elseif: Antibiótico contains 'Azitromicina'}Uso oral
+
+1. Azitromicina 500 mg ........ 3 comprimidos
+   Tomar 1 comprimido ao dia, por 3 dias.{else}Uso oral
+
+1. Amoxicilina 500 mg (Amoxil, genérico) ........ 30 cápsulas
+   Tomar 1 cápsula de 8 em 8 horas, por 10 dias.{endif}
+
+Uso oral
+
+2. Dipirona 500 mg ........ 1 caixa
+   Tomar 1 a 2 comprimidos de 6 em 6 horas, se dor ou febre.
+
+Orientações:
+- Completar o tratamento, mesmo que melhore em 2 ou 3 dias.
+- Alimentos frios e pastosos aliviam a dor.
+- Procurar atendimento se dificuldade para abrir a boca, engolir saliva ou respirar, ou se a febre continuar após 48 horas de antibiótico.`, CRX),
+
+    tratamento("/lombalgia", "Lombalgia aguda inespecífica — analgésico + anti-inflamatório curto (+ relaxante opcional)",
+`Lombalgia aguda inespecífica (< 6 semanas, sem sinais de alarme). Sinais de alarme que pedem investigação: déficit neurológico progressivo, alteração esfincteriana ou anestesia em sela (síndrome da cauda equina — emergência), febre, perda de peso, história de câncer, trauma importante, uso de corticoide ou imunossupressão. Manter atividade é melhor que repouso. Exame de imagem não é necessário nas primeiras 6 semanas sem alarme. Anti-inflamatório: evitar se doença renal, úlcera, anticoagulação ou insuficiência cardíaca. Ciclobenzaprina causa sonolência.`,
+`Uso oral
+
+1. Dipirona 500 mg ........ 1 caixa
+   Tomar 1 a 2 comprimidos de 6 em 6 horas, se dor.
+
+2. Ibuprofeno 600 mg ........ 15 comprimidos
+   Tomar 1 comprimido de 8 em 8 horas, após as refeições, por 5 dias.
+
+{formtoggle: name=Associar relaxante muscular (ciclobenzaprina); default=no}3. Cloridrato de ciclobenzaprina 5 mg (Miosan, genérico) ........ 7 comprimidos
+   Tomar 1 comprimido à noite, por até 7 dias. Pode dar sono: não dirigir após tomar.
+
+{endformtoggle}Orientações:
+- Manter as atividades do dia a dia dentro do tolerável; evitar ficar deitado.
+- Calor local por 20 minutos, 2 a 3 vezes ao dia.
+- Caminhadas leves e alongamentos orientados.
+- Procurar emergência se fraqueza nas pernas, dormência na região genital ou perda do controle da urina ou das fezes.
+- Retorno se não melhorar em 4 a 6 semanas.`, CRX),
+
+    tratamento("/gota", "Crise de gota — colchicina, anti-inflamatório ou prednisona (escolha na janela)",
+`Crise aguda de gota. Tratar o quanto antes (idealmente nas primeiras 24 horas). Colchicina em dose baixa é tão eficaz quanto a dose alta e mais bem tolerada; reduzir dose na DRC e evitar com claritromicina e outros inibidores fortes do CYP3A4. Anti-inflamatório: evitar se doença renal, úlcera, anticoagulação ou insuficiência cardíaca. Prednisona é alternativa segura nessas situações. Não iniciar nem suspender alopurinol durante a crise; iniciar 2 a 4 semanas após, com profilaxia (colchicina 0,5 mg/dia), se ≥ 2 crises por ano, tofos, DRC ou litíase. Exames: /gota.ex.`,
+`Uso oral
+
+{note}{formmenu: name=Tratamento da crise; default=Colchicina 0,5 mg; Naproxeno 500 mg; Prednisona 20 mg}{endnote}{if: Tratamento da crise contains 'Naproxeno'}1. Naproxeno 500 mg ........ 14 comprimidos
+   Tomar 1 comprimido de 12 em 12 horas, após as refeições, por 5 a 7 dias.{elseif: Tratamento da crise contains 'Prednisona'}1. Prednisona 20 mg ........ 10 comprimidos
+   Tomar 2 comprimidos (40 mg) pela manhã, após o café, por 5 dias.{else}1. Colchicina 0,5 mg ........ 20 comprimidos
+   No início da crise: 2 comprimidos (1 mg) e mais 1 comprimido (0,5 mg) após 1 hora. A partir do dia seguinte: 1 comprimido de 12 em 12 horas até a dor passar. Suspender se diarreia.{endif}
+
+Orientações:
+- Repouso da articulação e gelo (envolto em pano) por 20 minutos, várias vezes ao dia.
+- Beber 2 litros de água por dia.
+- Evitar bebida alcoólica (principalmente cerveja), carnes vermelhas, vísceras, frutos do mar e bebidas adoçadas com frutose.
+- Retorno em 2 a 4 semanas para avaliar tratamento de manutenção.`, CRX),
+
+    tratamento("/tabagismo", "Cessação do tabagismo — adesivo de nicotina + goma (+ bupropiona opcional)",
+`Cessação do tabagismo. Terapia de reposição de nicotina (TRN) combinada (adesivo + goma ou pastilha para a fissura) é mais eficaz que isolada. Adesivo de 21 mg para quem fuma 20 ou mais cigarros por dia; 14 mg para menos de 20. Bupropiona: iniciar 1 a 2 semanas antes da data de parada; contraindicada se convulsão, transtorno alimentar, uso de IMAO ou abstinência alcoólica; pode causar insônia e boca seca; receita de controle especial (C1). Disponível gratuitamente no programa de controle do tabagismo do SUS. Combinar com abordagem cognitivo-comportamental.`,
+`Uso transdérmico
+
+1. Nicotina 21 mg/24 h, adesivo (Niquitin, Nicotinell) ........ 28 adesivos
+   Aplicar 1 adesivo pela manhã em pele limpa e sem pelos, trocando o local a cada dia, por 4 semanas. Depois: 14 mg por 4 semanas e 7 mg por 4 semanas.
+
+Uso oral
+
+2. Nicotina 2 mg, goma de mascar ........ 1 caixa
+   Mascar 1 goma quando houver vontade forte de fumar, até 10 por dia: mastigar até sentir o sabor, deixar parada entre a bochecha e a gengiva e repetir por 30 minutos.
+
+{formtoggle: name=Associar bupropiona; default=no}3. Cloridrato de bupropiona 150 mg, liberação prolongada ........ 60 comprimidos
+   Tomar 1 comprimido pela manhã por 3 dias; depois 1 comprimido pela manhã e 1 às 16 horas, por 12 semanas. Parar de fumar entre o 8º e o 14º dia de uso.
+
+{endformtoggle}Orientações:
+- Marcar uma data para parar de fumar nas próximas 2 semanas.
+- Retirar cigarros, cinzeiros e isqueiros de casa, do carro e do trabalho.
+- Nos momentos de vontade: beber água, escovar os dentes, caminhar; a fissura passa em poucos minutos.
+- Evitar álcool e café nas primeiras semanas, que lembram o cigarro.
+- Retorno em 2 semanas.`, CRX),
+
+    tratamento("/enxaqueca", "Crise de enxaqueca — analgésico/anti-inflamatório + antiemético ou triptano (escolha na janela)",
+`Enxaqueca (cefaleia pulsátil, unilateral, moderada a forte, com náusea, fotofobia ou fonofobia, 4 a 72 horas). Tratar no início da dor. Triptanos: contraindicados em doença coronariana, AVC prévio, doença arterial periférica, HAS não controlada e enxaqueca com aura prolongada ou hemiplégica. Limitar analgésicos a menos de 10 a 15 dias por mês (cefaleia por uso excessivo de medicação). Profilaxia se ≥ 4 crises por mês ou crises incapacitantes: propranolol, amitriptilina, topiramato ou flunarizina. Sinais de alarme (pior dor da vida, início súbito, déficit focal, febre com rigidez de nuca, piora progressiva, início após 50 anos): investigar com urgência.`,
+`Uso oral
+
+{note}{formmenu: name=Tratamento da crise; default=Dipirona 1 g + metoclopramida; Naproxeno 550 mg + metoclopramida; Sumatriptana 50 mg}{endnote}{if: Tratamento da crise contains 'Sumatriptana'}1. Succinato de sumatriptana 50 mg (Sumax, genérico) ........ 6 comprimidos
+   Tomar 1 comprimido no início da crise. Se a dor voltar, pode repetir após 2 horas. Máximo de 4 comprimidos em 24 horas.{elseif: Tratamento da crise contains 'Naproxeno'}1. Naproxeno sódico 550 mg ........ 10 comprimidos
+   Tomar 1 comprimido no início da crise; pode repetir após 12 horas, se necessário.
+
+2. Cloridrato de metoclopramida 10 mg (Plasil, genérico) ........ 10 comprimidos
+   Tomar 1 comprimido junto com o item 1, se náusea.{else}1. Dipirona 1 g ........ 10 comprimidos
+   Tomar 1 comprimido no início da crise; pode repetir após 6 horas, se necessário.
+
+2. Cloridrato de metoclopramida 10 mg (Plasil, genérico) ........ 10 comprimidos
+   Tomar 1 comprimido junto com o item 1, se náusea.{endif}
+
+Orientações:
+- Tomar o remédio logo no começo da dor, e descansar em lugar escuro e silencioso.
+- Anotar as crises num diário (data, duração, gatilhos, remédio usado).
+- Evitar jejum prolongado, privação de sono, excesso de café e álcool.
+- Não usar remédio para dor mais de 10 dias por mês.
+- Procurar emergência se a pior dor de cabeça da vida, dor súbita, fraqueza, alteração da fala ou da visão, febre com rigidez de nuca.`, CRX),
+
+    // =========================================================================
+    // 01.3. CLÍNICA MÉDICA · ORIENTAÇÕES AO PACIENTE
+    // =========================================================================
+    {
+      shortcut: "/dieta.has",
+      label: "Alimentação para pressão alta — pouco sal e dieta DASH (paciente)",
+      folder: CPT,
+      text:
+`ALIMENTAÇÃO PARA CONTROLAR A PRESSÃO
+
+- Sal: no máximo 1 colher de chá rasa por dia (5 g), somando tudo o que é usado na comida.
+- Evitar temperos prontos, caldos em cubo, embutidos (salsicha, presunto, mortadela, salame), enlatados, salgadinhos e comida congelada pronta.
+- Temperar com alho, cebola, limão, ervas e especiarias.
+- Comer frutas, verduras e legumes todos os dias (pelo menos 5 porções).
+- Preferir leite e derivados desnatados, grãos integrais, feijão, peixe, frango e castanhas.
+- Reduzir doces, refrigerantes e frituras.
+- Limitar o álcool e não fumar.
+- Ler o rótulo: escolher produtos com menos sódio.`
+    },
+    {
+      shortcut: "/dm.orient",
+      label: "Diabetes — hipoglicemia (regra dos 15), cuidados com os pés e monitorização (paciente)",
+      folder: CPT,
+      text:
+`ORIENTAÇÕES PARA QUEM TEM DIABETES
+
+HIPOGLICEMIA (açúcar baixo: tremor, suor frio, fome, tontura, confusão):
+- Medir a glicemia, se possível. Abaixo de 70 mg/dL: tomar 15 g de açúcar rápido (1 colher de sopa de açúcar em água, ou 1 copo de suco ou refrigerante comum).
+- Medir de novo em 15 minutos; se continuar abaixo de 70, repetir.
+- Depois que melhorar, fazer um lanche. Se desmaiar, não dar nada pela boca: chamar o SAMU (192).
+
+CUIDADOS COM OS PÉS:
+- Olhar os pés todos os dias (use espelho), procurando feridas, bolhas ou vermelhidão.
+- Lavar e secar bem, inclusive entre os dedos; hidratar, mas não entre os dedos.
+- Cortar as unhas retas; não tirar cutículas nem calos em casa.
+- Não andar descalço; usar sapatos confortáveis e meias sem costura apertada.
+
+NO DIA A DIA:
+- Tomar os remédios nos horários certos e não pular refeições.
+- Anotar as glicemias medidas e trazer no retorno.
+- Fazer o exame de fundo de olho e de urina todo ano.`
+    },
+    {
+      shortcut: "/atividade.fisica",
+      label: "Atividade física — recomendação para adultos (paciente)",
+      folder: CPT,
+      text:
+`ATIVIDADE FÍSICA
+
+- Meta: 150 minutos por semana de atividade moderada (caminhada rápida, bicicleta, dança, hidroginástica), por exemplo 30 minutos, 5 dias por semana.
+- Exercícios de força (musculação, elástico, peso do corpo) 2 vezes por semana.
+- Começar devagar e aumentar aos poucos; qualquer movimento é melhor que nenhum.
+- Intensidade moderada: dá para conversar, mas não para cantar.
+- Beber água, usar roupas leves e calçado confortável; evitar os horários mais quentes.
+- Interromper e procurar atendimento se dor no peito, falta de ar desproporcional, tontura ou palpitação.`
+    },
+    {
+      shortcut: "/alimentacao",
+      label: "Alimentação saudável e perda de peso (paciente)",
+      folder: CPT,
+      text:
+`ALIMENTAÇÃO SAUDÁVEL E CONTROLE DO PESO
+
+- Montar o prato: metade de verduras e legumes, 1/4 de proteína (carne magra, frango, peixe, ovos, feijão) e 1/4 de arroz, batata, mandioca ou massa.
+- Fazer 3 refeições principais e, se precisar, 1 a 2 lanches; evitar beliscar.
+- Comer devagar, sentado, sem televisão ou celular.
+- Trocar refrigerante e suco por água; reduzir açúcar, doces e farinha branca.
+- Evitar ultraprocessados (biscoito recheado, salgadinho, embutidos, comida pronta congelada).
+- Preferir frutas inteiras ao suco.
+- Dormir bem: o sono ruim aumenta a fome.
+- Perder de 5 a 10% do peso já traz grande benefício para pressão, açúcar e colesterol.`
+    },
+    {
+      shortcut: "/emergencia",
+      label: "Sinais de alarme — infarto, AVC e quando procurar emergência (paciente)",
+      folder: CPT,
+      text:
+`PROCURE EMERGÊNCIA OU LIGUE 192 (SAMU) SE:
+- Dor ou aperto no peito por mais de alguns minutos, que pode ir para o braço, pescoço ou costas, com suor frio ou falta de ar (possível infarto)
+- Boca torta, fraqueza ou dormência de um lado do corpo, dificuldade para falar ou entender, perda súbita da visão (possível AVC — cada minuto conta)
+- Falta de ar forte ou que piora rápido
+- Desmaio
+- Pior dor de cabeça da vida ou dor de cabeça súbita e muito forte
+- Febre alta com manchas na pele, rigidez de nuca ou confusão
+- Pressão muito alta (180/110 ou mais) com dor no peito, falta de ar, alteração da visão ou fraqueza
+
+AVISE SEU MÉDICO E ANTECIPE O RETORNO SE:
+- Pressão ou glicemia fora do habitual por vários dias
+- Efeito colateral de algum remédio novo
+- Perda de peso sem explicação`
+    },
+    {
+      shortcut: "/antibiotico.uso",
+      label: "Uso correto do antibiótico (paciente)",
+      folder: CPT,
+      text:
+`COMO USAR O ANTIBIÓTICO CORRETAMENTE
+
+- Tomar nos horários certos e pelo tempo indicado na receita, mesmo que melhore antes.
+- Não guardar sobras nem dar o remédio para outra pessoa.
+- Não tomar antibiótico por conta própria: gripe e resfriado são causados por vírus e não melhoram com antibiótico.
+- Diarreia leve pode acontecer; beber bastante líquido.
+- Suspender e procurar atendimento se manchas pelo corpo, coceira forte, inchaço no rosto ou nos lábios, falta de ar ou diarreia com sangue.
+- Avisar se usa anticoncepcional, anticoagulante ou outros remédios de uso contínuo.`
     },
 
     // =========================================================================
@@ -2172,10 +2768,10 @@ Melhoras e excelente semana!{cursor}`
   // Ao subir LIBRARY_VERSION, acrescente em LIBRARY_HISTORY as impressões digitais (fingerprint) de todos os
   // atalhos padrão da versão que está saindo. Um atalho salvo pelo médico só é trocado pela versão nova se for
   // idêntico a algum padrão antigo — ou seja, se nunca foi editado. Edições pessoais nunca são sobrescritas.
-  const LIBRARY_VERSION = 4;
+  const LIBRARY_VERSION = 5;
   const LIBRARY_HISTORY = new Set(
-    // v2 (até nov/2026) e v3 (dez/2026)
-    [...["6d812a22","f9d80078","fb0a3f67","a112b12b","e320ef5c","550d5995","504191bc","d61ab3a1","c44cc1a7","c464183b","b558bcff","15bd1bbd","e11c3ba9","7ff27384","ff8c3fac","2e31008e","e609bc72","5d5cd122","3754831c","ad71171d","6f4985ee","80b2e302","52633c90","bd9bea6d","791ce4d1","853dbd9a","70457424","cbaf5300","5de9d425","44ae9006","fd2812a0","9606cd9f","32365e3c","8a9f00ba","18209124","0fc998aa","0f3cb0bf","c502fa7d"], ...["6d812a22", "f9d80078", "fb0a3f67", "a112b12b", "e320ef5c", "550d5995", "504191bc", "d61ab3a1", "c44cc1a7", "c464183b", "b558bcff", "15bd1bbd", "e11c3ba9", "7ff27384", "ff8c3fac", "bc2ada3c", "1abaa073", "4b7e39ea", "3754831c", "ad71171d", "0720dac9", "306e9c97", "52633c90", "bd9bea6d", "cbd86e9c", "bb883fe6", "87372606", "acad6114", "4f93e135", "0c6e9abf", "1112dd90", "1ea13913", "2a86a28a", "3a9e0e61", "1fe59a9f", "594d32bd", "95298569", "3b9bc215", "a3defb09", "f9cc9b10", "b5a88d8a", "3a2c12c9", "444077f9", "775ca213", "acbc0c81", "8dfac216", "97e06efa", "8f2884ce", "1618cb31", "6aeec46c", "a7754c6e", "e82e68cb", "be52fcfa", "9db94d06", "a09c9c6e", "2b7dd7bb", "152065b3", "1fb447f0", "71a445f1", "4ecb2235", "93b8af2e", "9f89148a", "b071efc5", "c387e626", "0c35f6dc", "139801f9", "5e51fdaa", "c5709b6a", "18dacaaf", "26887426", "009480dd", "218d94b7", "91ef959c", "f727cb14", "afe87649", "29bb5581", "6ade050c", "c0d92728", "791ce4d1", "853dbd9a", "70457424", "cbaf5300", "5de9d425", "44ae9006", "fd2812a0", "9606cd9f", "32365e3c", "8a9f00ba", "18209124", "0fc998aa", "0f3cb0bf", "c502fa7d"]]
+    // v2 (até nov/2026), v3 e v4 (dez/2026)
+    ["6d812a22", "f9d80078", "fb0a3f67", "a112b12b", "e320ef5c", "550d5995", "504191bc", "d61ab3a1", "c44cc1a7", "c464183b", "b558bcff", "15bd1bbd", "e11c3ba9", "7ff27384", "ff8c3fac", "2e31008e", "e609bc72", "5d5cd122", "3754831c", "ad71171d", "6f4985ee", "80b2e302", "52633c90", "bd9bea6d", "791ce4d1", "853dbd9a", "70457424", "cbaf5300", "5de9d425", "44ae9006", "fd2812a0", "9606cd9f", "32365e3c", "8a9f00ba", "18209124", "0fc998aa", "0f3cb0bf", "c502fa7d", "bc2ada3c", "1abaa073", "4b7e39ea", "0720dac9", "306e9c97", "cbd86e9c", "bb883fe6", "87372606", "acad6114", "4f93e135", "0c6e9abf", "1112dd90", "1ea13913", "2a86a28a", "3a9e0e61", "1fe59a9f", "594d32bd", "95298569", "3b9bc215", "a3defb09", "f9cc9b10", "b5a88d8a", "3a2c12c9", "444077f9", "775ca213", "acbc0c81", "8dfac216", "97e06efa", "8f2884ce", "1618cb31", "6aeec46c", "a7754c6e", "e82e68cb", "be52fcfa", "9db94d06", "a09c9c6e", "2b7dd7bb", "152065b3", "1fb447f0", "71a445f1", "4ecb2235", "93b8af2e", "9f89148a", "b071efc5", "c387e626", "0c35f6dc", "139801f9", "5e51fdaa", "c5709b6a", "18dacaaf", "26887426", "009480dd", "218d94b7", "91ef959c", "f727cb14", "afe87649", "29bb5581", "6ade050c", "c0d92728", "f55d64eb", "ef5d4cff", "97d85bd6", "f28facae", "b96ccbb3", "c3b5ba18", "74e4c9d1", "5a3cf888", "53813347", "3ee6ea51", "47ae76f8", "a0755ff5", "cf6bacd6", "6994a0ad", "98d982ba", "729e4c44", "0d4ca6eb", "c5db64b7", "9a80e17a", "905739e4", "72bc5615", "2090cb27", "6e34e881", "1af9bcd8", "48ab75bd", "befbc589", "682db346", "8675780f", "64537cae", "0f1daf7e", "856bd1f7", "3d29591a", "4a28f97d", "e4cc48f5"]
   );
 
   function fingerprint(s) {
