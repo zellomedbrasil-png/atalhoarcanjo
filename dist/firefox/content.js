@@ -35,6 +35,8 @@
   let snippets = [];
   let longest = 0;
   let ambiguous = new Set();
+  // Códigos da biblioteca padrão (gerados no build em prefix-guard.js; no site vêm de medical-starters.js)
+  const PREFIX_GUARD = globalThis.ARCANJO_PREFIX_GUARD ?? (globalThis.MEDICAL_STARTERS ?? []).map((s) => s.shortcut);
   let enabled = true;
   let settingsCache = {};
   let patientCache = {};
@@ -51,8 +53,14 @@
     snippets = all.filter((s) => s.shortcut && !s.off).sort((a, b) => b.shortcut.length - a.shortcut.length);
     // Atalhos que são início de outro mais longo (ex.: /sibo e /sibo.ex) só expandem ao digitar espaço depois,
     // para não dispararem no meio da digitação do atalho mais longo.
+    // Compara com todos os códigos salvos (inclusive desligados) e com os da biblioteca padrão, sem diferenciar maiúsculas,
+    // para que /dr nunca atropele /drge mesmo se a lista salva estiver incompleta.
+    const known = [...new Set([...all.map((s) => s.shortcut), ...PREFIX_GUARD].filter(Boolean).map((c) => String(c).trim().toLowerCase()))];
     ambiguous = new Set(snippets
-      .filter((a) => snippets.some((b) => b.shortcut.length > a.shortcut.length && b.shortcut.startsWith(a.shortcut)))
+      .filter((a) => {
+        const sc = a.shortcut.trim().toLowerCase();
+        return known.some((b) => b.length > sc.length && b.startsWith(sc));
+      })
       .map((s) => s.shortcut));
     longest = snippets.reduce((n, s) => Math.max(n, s.shortcut.length), 0) + 1;
     settingsCache = settings;
