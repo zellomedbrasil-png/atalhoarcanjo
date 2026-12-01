@@ -209,6 +209,21 @@ await sleep(400);
 const [f1Val, f2Val] = await page.evaluate(() => [document.getElementById("f1").value, document.getElementById("f2").value]);
 check("Automação {key: tab} preenche múltiplos campos automaticamente", [f1Val, f2Val], ["Consulta Clínica", "Gastroenterologia / Geriatria"]);
 
+// 7b. Atalhos com início comum: /sibo não pode disparar no meio de /sibo.ex; /dr expande só com espaço
+await page.click("#area");
+await page.keyboard.type("/sibo.ex", { delay: 25 });
+await sleep(400);
+const areaVal = await page.$eval("#area", (el) => el.value);
+await page.click("#ce");
+await page.keyboard.type("/dr ", { delay: 25 });
+await sleep(400);
+const ceVal = await page.$eval("#ce", (el) => el.innerText);
+check(
+  "Atalho longo (/sibo.ex) não é atropelado pelo curto (/sibo) e /dr expande com espaço",
+  [areaVal.includes("Teste respiratório de hidrogênio e metano") && !areaVal.includes("Rifaximina"), ceVal.trim().startsWith("Dr. Roberto")],
+  [true, true],
+);
+
 // 8. Testa Sincronização em Nuvem entre Computador 1 e Computador 2
 await page.goto(`${baseUrl}/options.html#config`, { waitUntil: "networkidle0" });
 await sleep(250);

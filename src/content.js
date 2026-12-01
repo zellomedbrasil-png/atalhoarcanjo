@@ -34,6 +34,7 @@
   let all = [];
   let snippets = [];
   let longest = 0;
+  let ambiguous = new Set();
   let enabled = true;
   let settingsCache = {};
   let patientCache = {};
@@ -48,7 +49,12 @@
     const { snippets: list = [], settings = {}, patientContext = {} } = await storageLocal.get(["snippets", "settings", "patientContext"]);
     all = list.filter((s) => s && !s.deleted);
     snippets = all.filter((s) => s.shortcut && !s.off).sort((a, b) => b.shortcut.length - a.shortcut.length);
-    longest = snippets.reduce((n, s) => Math.max(n, s.shortcut.length), 0);
+    // Atalhos que são início de outro mais longo (ex.: /sibo e /sibo.ex) só expandem ao digitar espaço depois,
+    // para não dispararem no meio da digitação do atalho mais longo.
+    ambiguous = new Set(snippets
+      .filter((a) => snippets.some((b) => b.shortcut.length > a.shortcut.length && b.shortcut.startsWith(a.shortcut)))
+      .map((s) => s.shortcut));
+    longest = snippets.reduce((n, s) => Math.max(n, s.shortcut.length), 0) + 1;
     settingsCache = settings;
     patientCache = patientContext ?? {};
     enabled = settings.enabled !== false && !(settings.blockedSites ?? []).some((h) => hostMatches(h));
@@ -129,9 +135,16 @@
     try { return window.top.location.hostname.toLowerCase(); } catch { return location.hostname.toLowerCase(); }
   }
 
-  function match(before) {
-    if (!before) return null;
-    for (const s of snippets) if (before.endsWith(s.shortcut)) return s;
+  function match(raw) {
+    if (!raw) return null;
+    const before = raw.replace(/ /g, " ");
+    for (const s of snippets) {
+      if (ambiguous.has(s.shortcut)) {
+        if (before.endsWith(s.shortcut + " ")) return { s, typed: s.shortcut + " " };
+        continue;
+      }
+      if (before.endsWith(s.shortcut)) return { s, typed: s.shortcut };
+    }
     return null;
   }
 
@@ -184,16 +197,16 @@
     if (isTextField(el)) {
       if (el.selectionStart !== el.selectionEnd || el.selectionStart == null) return;
       const before = el.value.slice(Math.max(0, el.selectionStart - longest), el.selectionStart);
-      const s = match(before);
-      if (s) void expand({ kind: "field", el, start: el.selectionStart - s.shortcut.length, end: el.selectionStart }, s, s.shortcut);
+      const m = match(before);
+      if (m) void expand({ kind: "field", el, start: el.selectionStart - m.typed.length, end: el.selectionStart }, m.s, m.typed);
       return;
     }
     const host = editableHost(el);
     if (!host) return;
     const sel = selectionFor(host);
     if (!sel || !sel.rangeCount || !sel.isCollapsed) return;
-    const s = match(textBeforeCaret(sel, host));
-    if (s) void expand({ kind: "editable", el: host }, s, s.shortcut);
+    const m = match(textBeforeCaret(sel, host));
+    if (m) void expand({ kind: "editable", el: host }, m.s, m.typed);
   }
 
   function currentTarget() {
@@ -582,10 +595,10 @@
       if (e.key === "Backspace") { typed = typed.slice(0, -1); return; }
       if (e.key.length !== 1) { if (e.key !== "Shift") typed = ""; return; }
       typed = (typed + e.key).slice(-Math.max(longest, 1) * 2);
-      const s = match(typed);
-      if (!s) return;
+      const m = match(typed);
+      if (!m) return;
       typed = "";
-      setTimeout(() => void expand(docsTarget(), s, s.shortcut), 30);
+      setTimeout(() => void expand(docsTarget(), m.s, m.typed), 30);
     }, true);
     document.addEventListener("mousedown", () => { typed = ""; }, true);
     window.top.document.addEventListener("mousedown", () => { typed = ""; }, true);

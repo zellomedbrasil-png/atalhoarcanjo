@@ -53,6 +53,7 @@ let selectedFolder = "";
 let activeView = "consulta";
 let cloudTimer = 0;
 let cloudBusy = false;
+let libraryUpgrade = null;
 
 // Expõe dados do paciente para o content.js na mesma página
 globalThis.__arcanjoPatient = () => patientContext;
@@ -162,7 +163,8 @@ async function start() {
       created: 1000,
       edited: 1000,
     }));
-    await storageLocal.set({ snippets });
+    data.settings = { ...(data.settings ?? {}), libraryVersion: globalThis.ARCANJO_LIBRARY?.version ?? 0 };
+    await storageLocal.set({ snippets, settings: data.settings });
   } else if (snippets.length && STARTERS.length) {
     let changed = false;
     if (!snippets.some((s) => s.fav !== undefined)) {
@@ -171,18 +173,15 @@ async function start() {
       }
       changed = true;
     }
-    // Garante que novos atalhos da aba Pessoal (00. Pessoal) sejam adicionados caso não tenham sido excluídos manualmente
-    for (const st of STARTERS) {
-      if (st.folder?.startsWith("00.") && !snippets.some((x) => x.shortcut === st.shortcut) && !localDel[`sc:${st.shortcut.toLowerCase()}`]) {
-        snippets.push({
-          id: `starter_${st.shortcut.replace(/[^a-z0-9]/gi, "")}`,
-          ...st,
-          fav: DEFAULT_FAVS.has(st.shortcut),
-          created: 1000,
-          edited: 1000,
-        });
-        changed = true;
-      }
+    // Traz atalhos novos da biblioteca e atualiza os padrões que o médico nunca editou (uma vez por versão)
+    const lib = globalThis.ARCANJO_LIBRARY;
+    if (lib && (data.settings?.libraryVersion ?? 0) < lib.version) {
+      const up = lib.upgrade(snippets, localDel);
+      snippets = up.snippets;
+      libraryUpgrade = up;
+      data.settings = { ...(data.settings ?? {}), libraryVersion: lib.version };
+      await storageLocal.set({ settings: data.settings });
+      changed = true;
     }
     if (changed) await storageLocal.set({ snippets });
   }
@@ -228,7 +227,14 @@ async function start() {
   if (first) pick(first.id, false);
   handleHash();
   // Sincroniza automaticamente com a nuvem ao abrir em qualquer computador
-  void cloudPull(true);
+  void cloudPull(true).then(() => {
+    if (!libraryUpgrade) return;
+    const { added, updated } = libraryUpgrade;
+    if (added.length || updated.length) {
+      scheduleCloudPush();
+      toast(`Biblioteca atualizada: ${added.length} atalhos novos, ${updated.length} revisados`);
+    }
+  });
 }
 
 window.addEventListener("focus", () => { void cloudPull(false); });
@@ -285,6 +291,12 @@ async function cloudPull(pushIfEmpty = false) {
     const { deleted: localDel = {} } = await storageLocal.get("deleted");
     const merged = mergeWithCloud(snippets, localDel, remote.snippets, remote.deleted);
     snippets = merged.snippets;
+    // Se a nuvem ainda tinha a versão antiga de algum atalho padrão nunca editado, troca pela nova
+    const revised = globalThis.ARCANJO_LIBRARY?.upgrade(snippets, merged.deleted, { addMissing: false });
+    if (revised?.updated.length) {
+      snippets = revised.snippets;
+      setTimeout(() => scheduleCloudPush(), 0);
+    }
 
     if (remote.signature && (remote.signatureUpdatedAt ?? 0) > (settings.signatureUpdatedAt ?? 0)) {
       settings = { ...settings, signature: remote.signature, signatureUpdatedAt: remote.signatureUpdatedAt };
@@ -709,7 +721,7 @@ function drawList() {
   chipsBox.append(makeChip("__fav__", `★ Favoritos (${favCount})`));
   for (const f of allFolders) {
     const c = cleanSnippets.filter((s) => s.folder === f).length;
-    const cleanName = f.replace(/^\d+\.\s*/, "");
+    const cleanName = f.replace(/^\d+(?:\.\d+)*\.?\s*/, "");
     chipsBox.append(makeChip(f, `${cleanName} (${c})`));
   }
 
@@ -980,12 +992,21 @@ function showPreview() {
 
 function showClash() {
   const me = $("shortcut").value.trim();
-  const other = me && snippets.find((s) => s.id !== current && s.shortcut && !s.off && (s.shortcut === me || me.endsWith(s.shortcut) || s.shortcut.endsWith(me)));
+  const live = (s) => s.id !== current && s.shortcut && !s.off;
+  const same = me && snippets.find((s) => live(s) && s.shortcut === me);
+  const prefix = !same && me && snippets.find((s) => live(s) && (s.shortcut.startsWith(me) || me.startsWith(s.shortcut)));
+  const tail = !same && !prefix && me && snippets.find((s) => live(s) && (me.endsWith(s.shortcut) || s.shortcut.endsWith(me)));
   const el = $("clash");
-  el.hidden = !other;
-  if (other) el.textContent = other.shortcut === me
-    ? `O código ${other.shortcut} já está sendo usado em "${other.label || other.shortcut}".`
-    : `Os códigos ${other.shortcut} e ${me} se sobrepõem (o mais curto dispara primeiro).`;
+  el.hidden = !(same || prefix || tail);
+  if (same) {
+    el.textContent = `O código ${same.shortcut} já está sendo usado em "${same.label || same.shortcut}".`;
+  } else if (prefix) {
+    const short = prefix.shortcut.length < me.length ? prefix.shortcut : me;
+    const long = short === me ? prefix.shortcut : me;
+    el.textContent = `${long} começa com ${short}: para expandir ${short}, digite um espaço logo depois dele.`;
+  } else if (tail) {
+    el.textContent = `Os códigos ${tail.shortcut} e ${me} se sobrepõem pelo final (o mais curto dispara primeiro).`;
+  }
 }
 
 let saveTimer = 0;

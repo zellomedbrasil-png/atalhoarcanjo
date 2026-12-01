@@ -17,7 +17,23 @@ const DEFAULT_FAVS = new Set([
 const DEFAULT_CLOUD_KEY = "arcanjo-zellomed-8f92a1c4-7b3d-4e5f";
 const CLOUD_ENDPOINT = "https://textdb.dev/api/data/";
 
+// Revisa atalhos padrão nunca editados para a versão atual da biblioteca (ver medical-starters.js)
+function revise(merged, addMissing = false) {
+  const lib = globalThis.ARCANJO_LIBRARY;
+  if (!lib) return merged;
+  return { ...merged, snippets: lib.upgrade(merged.snippets ?? [], merged.deleted ?? {}, { addMissing }).snippets };
+}
+
 api.runtime.onInstalled.addListener(async ({ reason }) => {
+  if (reason === "update") {
+    const lib = globalThis.ARCANJO_LIBRARY;
+    const { snippets = [], deleted = {}, settings = {} } = await api.storage.local.get(["snippets", "deleted", "settings"]);
+    if (lib && snippets.length && (settings.libraryVersion ?? 0) < lib.version) {
+      const up = lib.upgrade(snippets, deleted);
+      await api.storage.local.set({ snippets: up.snippets, settings: { ...settings, libraryVersion: lib.version } });
+    }
+    return;
+  }
   if (reason !== "install") return;
   void addToOpenTabs();
   const { snippets } = await api.storage.local.get("snippets");
@@ -32,6 +48,8 @@ api.runtime.onInstalled.addListener(async ({ reason }) => {
         edited: 1000,
       })),
     });
+    const { settings = {} } = await api.storage.local.get("settings");
+    await api.storage.local.set({ settings: { ...settings, libraryVersion: globalThis.ARCANJO_LIBRARY?.version ?? 0 } });
   }
   void pullCloud().then(() => pull());
   api.runtime.openOptionsPage();
@@ -133,7 +151,7 @@ async function pullCloud() {
     const remote = JSON.parse(raw);
     if (!Array.isArray(remote?.snippets)) return;
     const local = await api.storage.local.get(["snippets", "deleted"]);
-    const merged = merge(local.snippets ?? [], local.deleted ?? {}, remote.snippets, remote.deleted);
+    const merged = revise(merge(local.snippets ?? [], local.deleted ?? {}, remote.snippets, remote.deleted));
     applying = true;
     try {
       await api.storage.local.set(merged);
@@ -178,7 +196,7 @@ async function pull() {
   try { remote = JSON.parse(keys.map((k) => pieces[k]).join("")); } catch { return; }
   if (remote.at !== meta.at) return;
   const local = await api.storage.local.get(["snippets", "deleted"]);
-  const merged = merge(local.snippets ?? [], local.deleted ?? {}, remote.snippets, remote.deleted);
+  const merged = revise(merge(local.snippets ?? [], local.deleted ?? {}, remote.snippets, remote.deleted));
   applying = true;
   try {
     await api.storage.local.set({ ...merged, lastPulled: meta.at });

@@ -19,12 +19,19 @@ Aplicativo e extensão de navegador inspirado no [Typefill](https://github.com/l
 2. **Prancheta de Consulta Rápida (Modo Standalone / Web App)**:
    - Na própria página do aplicativo (`options.html`), você conta com uma **Prancheta de Consulta Rápida** com botões de 1 clique para disparar `/soap`, `/ef`, `/gastro`, `/drge`, `/hpylori`, `/sii`, `/fib4`, `/prep-colono`, `/aga`, `/clcr`, `/receita` e `/atestado`, copiar tudo com 1 clique ou imprimir/gerar PDF.
 
-3. **Biblioteca Médica Completa Pré-Carregada (23 Atalhos Prontos)**:
+3. **Biblioteca Médica Completa Pré-Carregada (92 atalhos)**:
    - **01. Clínica Médica & Alto Fluxo**: `/soap`, `/consulta`, `/ef`, `/retorno`, `/checkup`
-   - **02. Gastroenterologia & Hepatologia**: `/gastro`, `/drge`, `/hpylori`, `/sii`, `/fib4`, `/meld`, `/prep-eda`, `/prep-colono`, `/laudo-eda`, `/exames-gastro`
+   - **02. Gastroenterologia & Hepatologia**: `/gastro`, `/fib4`, `/meld`, `/laudo-eda`, `/exames-gastro`
+   - **02.1. Gastro · Pedidos de Exames (30)**: um pedido por condição, entra na hora — `/sibo.ex`, `/imo.ex`, `/siid.ex`, `/siic.ex`, `/siim.ex`, `/constip.ex`, `/diarreia.ex`, `/dab.ex`, `/estufa.ex`, `/lactose.ex`, `/dispepsia.ex`, `/hp.ex`, `/hp.sorologia`, `/hp.cura`, `/eda.ex`, `/colono.ex`, `/rastreio.ccr`, `/drge.ex`, `/disfagia.ex`, `/figado.ex`, `/esteatose.ex`, `/hepatites.ex`, `/cirrose.ex`, `/vesicula.ex`, `/pancreas.ex`, `/celiaca.ex`, `/dii.ex`, `/anemia.gi`, `/proctologia.ex`, `/parasitose.ex`
+   - **02.2. Gastro · Tratamentos (25)**: receita pronta com janela rápida (Enter insere; resumo clínico opcional) — `/sibo`, `/sibo.alt`, `/imo`, `/siid`, `/siid.2`, `/siic`, `/siic.2`, `/siim`, `/constip`, `/dab`, `/estufa`, `/lactose`, `/dispepsia`, `/drge`, `/hp.quad`, `/hp.tripla`, `/hp.pal`, `/hpylori` (menu), `/sii` (menu), `/gea`, `/parasitose`, `/hemorroida`, `/fissura`, `/esteatose`, `/anemia.ferro`
+   - **02.3. Gastro · Orientações ao Paciente**: `/fodmap`, `/alarme`, `/prep-eda`, `/prep-colono`
    - **03. Geriatria**: `/aga`, `/clcr`, `/quedas`, `/delirium`, `/desprescricao`
    - **04. Prescrições, Atestados & Documentos**: `/receita`, `/atestado`, `/relatorio`, `/encaminhamento`, `/assinatura`
    - **05. Comunicação & Uso Geral**: `/msg-exames`, `/msg-retorno`, `/preencher-form`, `/hoje`
+
+   **Atalhos com o mesmo começo** (ex.: `/sibo`, `/sibo.ex`, `/sibo.alt`): o mais longo expande assim que termina de ser digitado; o mais curto expande quando você digita **espaço** logo depois dele.
+
+   **Atualização automática**: ao abrir a nova versão, os atalhos novos entram sozinhos e os padrões que você nunca editou são revisados. Atalhos que você personalizou ou excluiu ficam como estão.
 
 ---
 

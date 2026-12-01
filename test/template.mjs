@@ -100,5 +100,48 @@ for (const s of STARTERS) {
 }
 check("todos os atalhos médicos renderizam sem erros e sem travas Pro", starterErrors, []);
 
+// 5. Biblioteca de Gastro (pedidos de exames e tratamentos)
+const byKey = (sc) => STARTERS.find((x) => x.shortcut === sc);
+const resolveStarter = (sc) => byKey(sc.trim())?.text ?? "";
+const renderStarter = (sc, values = {}) => {
+  const tree = T.parse(byKey(sc).text, resolveStarter);
+  const vals = {};
+  for (const f of T.fields(tree)) vals[f.name] = f.default;
+  return T.render(tree, { ...vals, ...values }, { now: new Date(2026, 11, 1, 12) });
+};
+const shortcuts = STARTERS.map((s) => s.shortcut);
+check("nenhum atalho duplicado na biblioteca", shortcuts.filter((s, i) => shortcuts.indexOf(s) !== i), []);
+check("30 pedidos de exames de gastro", STARTERS.filter((s) => s.folder.startsWith("02.1.")).length, 30);
+check("nenhum atalho deixa marcação {…} sem processar", STARTERS.filter((s) => /[{}]/.test(renderStarter(s.shortcut))).map((s) => s.shortcut), []);
+check("tratamento sai sem resumo por padrão (receita limpa)", renderStarter("/sibo").startsWith("Uso oral\n\n1. Rifaximina 550 mg"), true);
+check("resumo clínico entra quando marcado", renderStarter("/sibo", { "Incluir resumo clínico (prontuário)": true }).startsWith("RESUMO: Supercrescimento"), true);
+check("escolha da janela não vaza para a receita (/sibo.alt)", renderStarter("/sibo.alt").startsWith("Uso oral\n\n1. Amoxicilina 875 mg"), true);
+check("/sibo.alt com metronidazol", renderStarter("/sibo.alt", { "Antibiótico": "Metronidazol" }).includes("1. Metronidazol 250 mg"), true);
+check("/siid.2 adulto usa amitriptilina", renderStarter("/siid.2").includes("amitriptilina 25 mg"), true);
+const NORTRIP = { "Trocar amitriptilina por nortriptilina (paciente idoso)": true };
+check("/siid.2 não troca sozinho pela idade do painel (gastro ≠ geriatria)", renderStarter("/siid.2", { Idade: "72" }).includes("amitriptilina 25 mg"), true);
+check("/siid.2 troca para nortriptilina só quando o médico marca", renderStarter("/siid.2", NORTRIP).includes("nortriptilina 10 mg") && !renderStarter("/siid.2", NORTRIP).includes("amitriptilina"), true);
+check("/siic.2 usa prucaloprida 2 mg por padrão", renderStarter("/siic.2", { Idade: "70" }).includes("prucaloprida 2 mg"), true);
+check("/siic.2 usa 1 mg quando o médico marca", renderStarter("/siic.2", { "Prucaloprida 1 mg (acima de 65 anos ou TFG < 30)": true }).includes("prucaloprida 1 mg"), true);
+check("exames, tratamentos e orientações de gastro não dependem da idade do painel", STARTERS.filter((s) => /^02.[123]./.test(s.folder) && /name=Idade/.test(s.text)).map((s) => s.shortcut), []);
+check("/hp.tripla otimizada soma bismuto e renumera", renderStarter("/hp.tripla", { "Somar bismuto (versão otimizada)": true }).includes("4. Subcitrato de bismuto") && renderStarter("/hp.tripla", { "Somar bismuto (versão otimizada)": true }).includes("5. Probiótico"), true);
+check("/hpylori (menu) traz a quádrupla por padrão", renderStarter("/hpylori").includes("Cloridrato de tetraciclina 500 mg"), true);
+check("/sii (menu) com constipação traz /siic", renderStarter("/sii", { "Subtipo SII": "SII com constipação (SII-C)" }).includes("Psyllium"), true);
+check("/colono.ex insere a hipótese escolhida", renderStarter("/colono.ex", { "Hipótese diagnóstica": "sangramento retal (K62.5)" }).includes("Hipótese diagnóstica: sangramento retal (K62.5)"), true);
+
+// 6. Atualização automática da biblioteca (sem perder edições do médico)
+const LIB = ctxGlobal.ARCANJO_LIBRARY;
+const v2 = JSON.parse(readFileSync("test/library-v2.json", "utf8")).map((s, i) => ({ id: `s${i}`, ...s, created: 1794901411800, edited: 1794901411800 }));
+const edited = v2.map((s) => (s.shortcut === "/sii" ? { ...s, text: s.text + "\nMinha observação pessoal" } : s));
+const up = LIB.upgrade(edited, { "sc:/fodmap": 1794901411900 }, { now: 1800000000000 });
+const after = (sc) => up.snippets.find((s) => s.shortcut === sc);
+check("atualização revisa /drge nunca editado", up.updated.includes("/drge") && after("/drge").text.includes("Dexlansoprazol 30 mg"), true);
+check("atualização mantém /sii editado pelo médico", up.kept.includes("/sii") && after("/sii").text.includes("Minha observação pessoal"), true);
+check("atualização move preparos para Orientações ao Paciente", after("/prep-eda").folder, "02.3. Gastro · Orientações ao Paciente");
+check("atualização não traz de volta atalho excluído (/fodmap)", !!after("/fodmap"), false);
+check("atualização adiciona os novos (ex.: /sibo.ex, /hp.quad)", !!after("/sibo.ex") && !!after("/hp.quad"), true);
+check("atualização mantém o id original", after("/drge").id, edited.find((s) => s.shortcut === "/drge").id);
+check("atualização é idempotente", LIB.upgrade(up.snippets, {}, { now: 1800000000001 }).updated.length, 0);
+
 console.log(failed ? `\n✘ ${failed} teste(s) falharam` : `\n✔ Todos os ${n} testes passaram com sucesso!`);
 process.exit(failed ? 1 : 0);

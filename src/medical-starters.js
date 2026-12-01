@@ -5,6 +5,24 @@
 (function (root) {
   "use strict";
 
+  const EX = "02.1. Gastro · Pedidos de Exames";
+  const RX = "02.2. Gastro · Tratamentos";
+  const PT = "02.3. Gastro · Orientações ao Paciente";
+
+  // Pedido de exames: texto puro, entra na hora (sem janela) — ideal para alto fluxo.
+  const exame = (shortcut, label, text) => ({ shortcut, label, folder: EX, text });
+
+  // Tratamento: abre uma janela rápida (Enter insere). O resumo clínico só entra no texto se for marcado,
+  // assim a receita sai limpa e o prontuário/teleconsulta pode levar o resumo quando quiser.
+  const tratamento = (shortcut, label, resumo, prescricao) => ({
+    shortcut,
+    label,
+    folder: RX,
+    text: `{formtoggle: name=Incluir resumo clínico (prontuário); default=no}RESUMO: ${resumo}
+
+{endformtoggle}${prescricao}`,
+  });
+
   const MEDICAL_STARTERS = [
     // =========================================================================
     // 00. PESSOAL — DR. ROBERTO ARCANJO
@@ -206,66 +224,40 @@ Paciente comparece para atendimento referindo: {formparagraph: name=Queixa e HDA
 {endif}• História Familiar Digestiva (Câncer Gástrico, CCR, DII, Doença Celíaca): {formtext: name=HF Digestiva; default=Nega história familiar de neoplasias do trato gastrointestinal em parentes de 1º grau}
 • Endoscopias / Exames Prévios: {formtext: name=Exames Prévios; default=Não trouxe exames endoscópicos recentes}{cursor}`
     },
-    {
-      shortcut: "/drge",
-      label: "Conduta e Prescrição — DRGE / Doença Dispéptica + Medidas Antirrefluxo",
-      folder: "02. Gastroenterologia & Hepatologia",
-      text:
-`CONDUTA — DOENÇA DO REFLUXO GASTROESOFÁGICO / DISPEPSIA
+    tratamento("/drge", "DRGE — IBP 60 dias + procinético + antiácido (escolha IBP e procinético na janela)",
+`Doença do refluxo gastroesofágico (DRGE). Pirose e regurgitação ≥ 2 vezes por semana, ou esofagite na EDA. Sintomas típicos sem alarme permitem tratamento empírico com IBP por 8 semanas. EDA se idade ≥ 40 anos, alarme (disfagia, perda de peso, anemia, vômitos, sangramento) ou falha do IBP. Refratária: manometria e impedanciopHmetria (/drge.ex). Após controle, reduzir para a menor dose eficaz ou uso sob demanda. Domperidona alarga o QT: evitar em cardiopata ou com claritromicina.`,
+`Uso oral
 
-1. TRATAMENTO MEDICAMENTOSO (USO INTERNO):
-• {formmenu: name=IBP ou Bloqueador Ácido; default=Pantoprazol 40mg; Esomeprazol 40mg; Omeprazol 20mg; Dexlansoprazol 60mg; Vonoprazana 20mg} — Tomar 1 comprimido/cápsula {formmenu: name=Posologia IBP; default=em jejum, 30 minutos antes do café da manhã, por 8 semanas; 12/12h (30 min antes do café da manhã e do jantar) por 8 semanas; 1x ao dia por 4 a 8 semanas}.
-{formtoggle: name=Associar Procinético; default=yes}• {formmenu: name=Procinético; default=Domperidona 10mg; Bromoprida 10mg; Cinitaprida 1mg} — Tomar 1 comprimido 15 a 20 minutos antes do almoço e do jantar por {formtext: name=Dias de Procinético; default=30 dias}.
-{endformtoggle}{formtoggle: name=Associar Alginato / Protetor de Mucosa após refeições; default=no}• Alginato de Sódio + Bicarbonato de Sódio (suspensão) — Tomar 10 mL após as principais refeições e ao deitar, se pirose/regurgitação.
-{endformtoggle}
-2. MEDIDAS COMPORTAMENTAIS E DIETÉTICAS ANTIRREFLUXO ORIENTADAS:
-• Não se deitar nas 2 a 3 horas seguintes às refeições (evitar refeições volumosas à noite);
-• Elevar a cabeceira da cama em 15 cm (ou utilizar travesseiro antirrefluxo em cunha) se sintomas noturnos;
-• Fracionar a dieta em volumes menores ao longo do dia, mastigando devagar;
-• Evitar líquidos em excesso durante as refeições;
-• Reduzir alimentos desencadeantes: frituras, gorduras, café em excesso, bebidas gaseificadas, bebidas alcoólicas, chocolate, menta/hortelã, embutidos e condimentos picantes;
-• Cessar tabagismo e buscar controle ponderal.{cursor}`
-    },
+{note}{formmenu: name=IBP; default=Dexlansoprazol 30 mg (Dexilant); Pantoprazol 40 mg (econômico)}{endnote}{if: IBP contains 'Pantoprazol'}1. Pantoprazol 40 mg (Pantozol, genérico) ........ 60 comprimidos
+   Tomar 1 comprimido 30 minutos antes do café da manhã, por 60 dias.{else}1. Dexlansoprazol 30 mg (Dexilant) ........ 2 caixas com 30 cápsulas
+   Tomar 1 cápsula pela manhã, em jejum, por 60 dias.{endif}
+
+{note}{formmenu: name=Procinético; default=Domperidona 10 mg; Bromoprida 10 mg}{endnote}{if: Procinético contains 'Bromoprida'}2. Bromoprida 10 mg (Digesan, genérico) ........ 30 cápsulas
+   Tomar 1 cápsula 15 minutos antes do jantar, por 30 dias.{else}2. Domperidona 10 mg (Motilium, genérico) ........ 30 comprimidos
+   Tomar 1 comprimido 15 minutos antes do jantar, por 30 dias.{endif}
+
+3. Hidróxido de alumínio + hidróxido de magnésio + simeticona, suspensão (Mylanta Plus, Simeco Plus) ........ 1 frasco
+   Tomar 10 mL após as refeições e ao deitar, se azia.
+
+Orientações:
+- Elevar a cabeceira da cama 15 a 20 cm (calços sob os pés da cama).
+- Jantar pelo menos 3 horas antes de deitar; refeições menores.
+- Evitar café, álcool, chocolate, hortelã, frituras, refrigerante e cigarro.
+- Perder peso se sobrepeso; evitar roupas apertadas na cintura.
+- Retorno em 8 semanas.`),
     {
       shortcut: "/hpylori",
-      label: "Erradicação de H. pylori (1ª Linha / Quádruplo Bismuto / Levofloxacino)",
-      folder: "02. Gastroenterologia & Hepatologia",
+      label: "H. pylori — menu: escolha o esquema (quádrupla, tríplice ou resgate PAL)",
+      folder: RX,
       text:
-`TRATAMENTO DE ERRADICAÇÃO DO HELICOBACTER PYLORI (14 DIAS)
-Esquema selecionado: {formmenu: name=Esquema H. pylori; default=1ª Linha Tríplice Otimizada (IBP dose dobrada + Amoxicilina 1g + Claritromicina 500mg — 14 dias); Quádruplo com Bismuto (IBP + Subcitrato de Bismuto + Tetraciclina + Metronidazol — 14 dias); Retratamento / 2ª Linha (IBP dose dobrada + Amoxicilina 1g + Levofloxacino 500mg — 14 dias)}
-
-PRESCRIÇÃO (USO INTERNO — TRATAMENTO COMPLETO POR 14 DIAS):
-{if: Esquema H. pylori = '1ª Linha Tríplice Otimizada (IBP dose dobrada + Amoxicilina 1g + Claritromicina 500mg — 14 dias)'}1. {formmenu: name=IBP Escolhido; default=Esomeprazol 40mg; Pantoprazol 40mg; Omeprazol 20mg; Vonoprazana 20mg} — Tomar 1 comprimido de 12/12 horas (30 min antes do café e 30 min antes do jantar) por 14 dias.
-2. Amoxicilina 500mg (ou 1g) — Tomar 1.000 mg (1g) de 12/12 horas (junto ao café da manhã e jantar) por 14 dias.
-3. Claritromicina 500mg — Tomar 1 comprimido de 12/12 horas (junto ao café da manhã e jantar) por 14 dias.{elseif: Esquema H. pylori = 'Quádruplo com Bismuto (IBP + Subcitrato de Bismuto + Tetraciclina + Metronidazol — 14 dias)'}1. {formmenu: name=IBP Escolhido; default=Esomeprazol 40mg; Pantoprazol 40mg; Omeprazol 20mg; Vonoprazana 20mg} — Tomar 1 comprimido de 12/12 horas (30 min antes do café e jantar) por 14 dias.
-2. Subcitrato de Bismuto Coloidal 120mg — Tomar 2 cápsulas de 12/12 horas (ou 1 cápsula 4x/dia antes das refeições) por 14 dias.
-3. Cloridrato de Tetraciclina 500mg — Tomar 1 cápsula de 6/6 horas após as refeições por 14 dias.
-4. Metronidazol 400mg — Tomar 1 comprimido de 8/8 horas por 14 dias.{else}1. {formmenu: name=IBP Escolhido; default=Esomeprazol 40mg; Pantoprazol 40mg; Omeprazol 20mg; Vonoprazana 20mg} — Tomar 1 comprimido de 12/12 horas (30 min antes do café e jantar) por 14 dias.
-2. Amoxicilina 1.000 mg (1g) — Tomar 1g de 12/12 horas após o café da manhã e jantar por 14 dias.
-3. Levofloxacino 500mg — Tomar 1 comprimido 1x ao dia (após o almoço) por 14 dias.{endif}
-{formtoggle: name=Associar Probiótico Adjuvante (Saccharomyces boulardii / Lactobacillus); default=yes}• Floratil (Saccharomyces boulardii 200mg) — Tomar 1 cápsula de 12/12 horas durante os 14 dias do antibiótico (para reduzir efeitos adversos gastrointestinais).{endformtoggle}
-
-ORIENTAÇÕES AO PACIENTE:
-• Completar rigorosamente os 14 dias sem interromper (a adesão é essencial para a cura da bactéria);
-• Não ingerir bebidas alcoólicas durante todo o tratamento;
-• Gosto metálico na boca ou fezes mais amolecidas/escurecidas (se uso de bismuto) podem ocorrer e são transitórios;
-• Controle de erradicação: realizar {formmenu: name=Controle de Cura; default=Teste Respiratório com Ureia Marcada (C13) ou Pesquisa de Antígeno Fecal para H. pylori; Nova Endoscopia Digestiva Alta com pesquisa de H. pylori} no mínimo 4 semanas após o término do antibiótico e ao menos 14 dias sem uso de IBP.{cursor}`
+`{note}{formmenu: name=Esquema H. pylori; default=Quádrupla com bismuto (1ª linha); Tríplice padrão 14 dias; Resgate com levofloxacino (PAL)}{endnote}{if: Esquema H. pylori contains 'Quádrupla'}{import: /hp.quad}{elseif: Esquema H. pylori contains 'Tríplice'}{import: /hp.tripla}{else}{import: /hp.pal}{endif}`
     },
     {
       shortcut: "/sii",
-      label: "Conduta — Síndrome do Intestino Irritável (SII-C, SII-D ou SII-M)",
-      folder: "02. Gastroenterologia & Hepatologia",
+      label: "SII — menu: escolha o subtipo (diarreia, constipação ou misto)",
+      folder: RX,
       text:
-`CONDUTA — SÍNDROME DO INTESTINO IRRITÁVEL ({formmenu: name=Subtipo SII; default=SII com predomínio de Diarreia (SII-D); SII com predomínio de Constipação (SII-C); SII Forma Mista / Dor e Distensão Abdominal (SII-M)})
-
-1. MANEJO FARMACOLÓGICO DIRECIONADO:
-• Antiespasmódico / Modulador da Motilidade: {formmenu: name=Antiespasmódico; default=Brometo de Pinavério 100mg — 1 cp de 12/12h durante as refeições; Cloridrato de Mebeverina 200mg — 1 cp de 12/12h 20 min antes das refeições; Maleato de Trimebutina 200mg — 1 cp de 12/12h ou 8/8h; Óleo de Hortelã-Pimenta (Mentha piperita) — 1 cápsula antes das refeições}
-{if: Subtipo SII = 'SII com predomínio de Constipação (SII-C)'}• Fibra Solúvel / Osmótico: Psyllium (Plantago ovata) 1 envelope diluído em 250 mL de água 1 a 2x ao dia (ou Macrogol/PEG 4000 10g a 15g diluído em água 1x ao dia), associado à ingestão hídrica de 2,0 a 2,5 L/dia.{elseif: Subtipo SII = 'SII com predomínio de Diarreia (SII-D)'}• Controle Diarreico / Microbiota: {formmenu: name=Manejo SII-D; default=Rifaximina 550mg — 1 cp de 8/8h por 14 dias; Saccharomyces boulardii 200mg — 1 cáp de 12/12h por 30 dias; Loperamida 2mg sob demanda nos dias de maior frequência evacuatória; Colestiramina 4g se suspeita de má absorção de ácidos biliares}{else}• Simeticona 125mg (cápsula gelatinosa) — 1 cápsula após almoço e jantar se estufamento/meteorismo.{endif}
-
-2. ORIENTAÇÕES DIETÉTICAS E DE ESTILO DE VIDA:
-• Dieta com redução guiada de FODMAPs (evitar excesso de oligossacarídeos fermentáveis: feijão sem remolho prolongado, cebola/alho em excesso, trigo em grandes quantidades, leite integral se intolerância à lactose, adoçantes polióis como sorbitol/xilitol);
-• Realizar refeições em horários regulares, mastigando bem;
-• Prática regular de atividade física aeróbica e manejo do estresse/sono (regulação do eixo microbiota-intestino-cérebro).{cursor}`
+`{note}{formmenu: name=Subtipo SII; default=SII com diarreia (SII-D); SII com constipação (SII-C); SII mista (SII-M)}{endnote}{if: Subtipo SII contains 'diarreia'}{import: /siid}{elseif: Subtipo SII contains 'constipação'}{import: /siic}{else}{import: /siim}{endif}`
     },
     {
       shortcut: "/fib4",
@@ -315,7 +307,7 @@ ORIENTAÇÕES AO PACIENTE:
     {
       shortcut: "/prep-eda",
       label: "Orientações de Preparo para Endoscopia Digestiva Alta (EDA)",
-      folder: "02. Gastroenterologia & Hepatologia",
+      folder: PT,
       text:
 `ORIENTAÇÕES DE PREPARO PARA ENDOSCOPIA DIGESTIVA ALTA (EDA)
 
@@ -336,7 +328,7 @@ ORIENTAÇÕES AO PACIENTE:
     {
       shortcut: "/prep-colono",
       label: "Orientações de Preparo para Colonoscopia",
-      folder: "02. Gastroenterologia & Hepatologia",
+      folder: PT,
       text:
 `ORIENTAÇÕES DE PREPARO PARA COLONOSCOPIA
 
@@ -392,6 +384,1017 @@ ORIENTAÇÕES AO PACIENTE:
 8. Anti-transglutaminase tecidual IgA (anti-tTG IgA) e Dosagem de IgA sérica total{endformtoggle}{formtoggle: name=Incluir Investigação de Diarreia Crônica / DII; default=no}
 9. Calprotectina Fecal Quantitativa, Proteína C Reativa (PCR), VHS, EPF (3 amostras) e Elastase Pancreática Fecal{endformtoggle}{formtoggle: name=Incluir Ultrassonografia de Abdome Total; default=yes}
 • Ultrassonografia de Abdome Total{endformtoggle}{cursor}`
+    },
+
+    // =========================================================================
+    // 02.1. GASTRO · PEDIDOS DE EXAMES (um pedido pronto por condição — insere na hora, sem janela)
+    // Convenção: /condicao.ex = exames · /condicao = tratamento · /condicao + espaço quando houver as duas
+    // =========================================================================
+    exame("/sibo.ex", "SIBO (hidrogênio) — teste respiratório + laboratório · K63.8",
+`Solicito:
+
+Teste respiratório de hidrogênio e metano expirados com lactulose
+Hemograma completo
+Vitamina B12
+Ácido fólico
+Ferritina
+Vitamina D (25-OH)
+Albumina
+TSH e T4 livre
+Glicemia de jejum e hemoglobina glicada
+Anti-transglutaminase IgA e IgA total
+
+Hipótese diagnóstica: supercrescimento bacteriano do intestino delgado (K63.8)
+
+Preparo do teste respiratório: sem antibióticos por 4 semanas; sem procinéticos e laxantes por 1 semana; dieta pobre em fermentáveis na véspera; jejum de 12 h; não fumar nem fazer exercício no dia. Confirmar se o laboratório dosa metano, pois muitos dosam só hidrogênio.`),
+
+    exame("/imo.ex", "IMO (metano) — teste respiratório com metano + laboratório · K63.8 / K59.0",
+`Solicito:
+
+Teste respiratório de hidrogênio e metano expirados com lactulose (com dosagem de metano)
+Hemograma completo
+TSH e T4 livre
+Cálcio total
+Potássio e magnésio
+Glicemia de jejum
+Ferritina
+Vitamina B12
+Anti-transglutaminase IgA e IgA total
+
+Hipótese diagnóstica: supercrescimento intestinal de metanogênicos com constipação (K63.8 / K59.0)
+
+Preparo do teste respiratório: sem antibióticos por 4 semanas; sem procinéticos e laxantes por 1 semana; dieta pobre em fermentáveis na véspera; jejum de 12 h; não fumar nem fazer exercício no dia. Confirmar antes que o laboratório dosa metano: sem metano o exame não diagnostica IMO. Critério: metano ≥ 10 ppm em qualquer momento.`),
+
+    exame("/siid.ex", "SII com diarreia — exames de exclusão (calprotectina, celíaca, Giardia) · K58.0",
+`Solicito:
+
+Hemograma completo
+PCR (proteína C reativa)
+VHS
+Anti-transglutaminase IgA e IgA total
+TSH e T4 livre
+Ferritina
+Vitamina B12
+Sódio, potássio e magnésio
+Glicemia de jejum
+Creatinina
+Calprotectina fecal
+Parasitológico de fezes (3 amostras)
+Pesquisa de antígeno de Giardia lamblia nas fezes
+
+Hipótese diagnóstica: síndrome do intestino irritável com diarreia (K58.0)
+
+Observação: colonoscopia se idade ≥ 45 anos, calprotectina elevada, sangue nas fezes, anemia, perda de peso ou história familiar de câncer colorretal/DII.`),
+
+    exame("/siic.ex", "SII com constipação — exames de exclusão · K58.9",
+`Solicito:
+
+Hemograma completo
+PCR (proteína C reativa)
+TSH e T4 livre
+Cálcio total
+Potássio e magnésio
+Glicemia de jejum
+Creatinina
+Ferritina
+Anti-transglutaminase IgA e IgA total
+Parasitológico de fezes (3 amostras)
+
+Hipótese diagnóstica: síndrome do intestino irritável com constipação (K58.9)
+
+Observação: colonoscopia se idade ≥ 45 anos, sangue nas fezes, anemia, perda de peso, início recente após 50 anos ou história familiar de câncer colorretal. Manometria anorretal se suspeita de dissinergia evacuatória.`),
+
+    exame("/siim.ex", "SII mista — exames de exclusão · K58.9",
+`Solicito:
+
+Hemograma completo
+PCR (proteína C reativa)
+VHS
+Anti-transglutaminase IgA e IgA total
+TSH e T4 livre
+Cálcio total
+Ferritina
+Vitamina B12
+Sódio, potássio e magnésio
+Glicemia de jejum
+Creatinina
+Calprotectina fecal
+Parasitológico de fezes (3 amostras)
+Pesquisa de antígeno de Giardia lamblia nas fezes
+
+Hipótese diagnóstica: síndrome do intestino irritável com hábito misto (K58.9)
+
+Observação: colonoscopia se idade ≥ 45 anos, calprotectina elevada, sangue nas fezes, anemia, perda de peso ou história familiar de câncer colorretal/DII.`),
+
+    exame("/constip.ex", "Constipação funcional — exames · K59.0",
+`Solicito:
+
+Hemograma completo
+TSH e T4 livre
+Cálcio total
+Potássio e magnésio
+Glicemia de jejum e hemoglobina glicada
+Creatinina
+Ferritina
+Anti-transglutaminase IgA e IgA total
+
+Hipótese diagnóstica: constipação intestinal funcional (K59.0)
+
+Observação: colonoscopia se idade ≥ 45 anos, sangue nas fezes, anemia, perda de peso, início recente após 50 anos ou história familiar de câncer colorretal. Manometria anorretal e/ou defecografia se esforço evacuatório, evacuação incompleta ou manobras manuais. Rever medicações constipantes.`),
+
+    exame("/diarreia.ex", "Diarreia crônica — investigação ampla (fezes, má absorção, C. difficile) · K52.9",
+`Solicito:
+
+Hemograma completo
+PCR (proteína C reativa)
+VHS
+Sódio, potássio, magnésio e cálcio
+Albumina e proteínas totais
+Creatinina e ureia
+Glicemia de jejum e hemoglobina glicada
+TSH e T4 livre
+Ferritina, vitamina B12 e ácido fólico
+Vitamina D (25-OH)
+Anti-transglutaminase IgA e IgA total
+Anti-HIV 1 e 2 (mediante consentimento do paciente)
+Calprotectina fecal
+Parasitológico de fezes (3 amostras)
+Pesquisa de antígeno de Giardia lamblia nas fezes
+Coprocultura
+Pesquisa de leucócitos nas fezes
+Pesquisa de toxinas A e B de Clostridioides difficile (se antibiótico nos últimos 3 meses ou internação)
+Elastase pancreática fecal
+Pesquisa de gordura fecal (Sudan III)
+
+Hipótese diagnóstica: diarreia crônica (K52.9)
+
+Observação: colonoscopia com biópsias seriadas (inclusive para colite microscópica) se calprotectina elevada, sangue nas fezes, anemia, perda de peso, diarreia noturna, idade ≥ 45 anos ou exames iniciais sem causa.`),
+
+    exame("/dab.ex", "Diarreia por ácidos biliares — exames · K90.8",
+`Solicito:
+
+Hemograma completo
+PCR (proteína C reativa)
+Sódio, potássio e magnésio
+Vitamina B12
+Vitamina D (25-OH)
+Albumina
+TSH e T4 livre
+Anti-transglutaminase IgA e IgA total
+Calprotectina fecal
+Pesquisa de gordura fecal (Sudan III)
+Elastase pancreática fecal
+Parasitológico de fezes (3 amostras)
+
+Hipótese diagnóstica: diarreia por má absorção de ácidos biliares (K90.8)
+
+Observação: não há teste específico de rotina no Brasil (SeHCAT); confirmar por prova terapêutica com colestiramina. Colonoscopia com biópsia de íleo terminal se suspeita de doença de Crohn.`),
+
+    exame("/estufa.ex", "Distensão e estufamento funcional — testes respiratórios + laboratório · R14",
+`Solicito:
+
+Teste respiratório de hidrogênio e metano expirados com lactulose
+Teste respiratório de hidrogênio expirado com lactose
+Hemograma completo
+Ferritina
+Vitamina B12
+TSH e T4 livre
+Glicemia de jejum
+Anti-transglutaminase IgA e IgA total
+Parasitológico de fezes (3 amostras)
+Pesquisa de antígeno de Giardia lamblia nas fezes
+
+Hipótese diagnóstica: distensão abdominal funcional (R14)
+
+Observação: ultrassonografia de abdome total se distensão persistente, assimétrica ou com massa palpável. Mulher com distensão progressiva: incluir ultrassonografia pélvica.`),
+
+    exame("/lactose.ex", "Intolerância à lactose — teste respiratório com lactose · E73.9",
+`Solicito:
+
+Teste respiratório de hidrogênio expirado com lactose
+Anti-transglutaminase IgA e IgA total
+Hemograma completo
+Vitamina D (25-OH)
+Cálcio total
+
+Hipótese diagnóstica: intolerância à lactose (E73.9)
+
+Observação: a curva glicêmica com lactose é alternativa onde o teste respiratório não estiver disponível. Intolerância à lactose de início recente no adulto pode ser secundária (celíaca, giardíase, SIBO, gastroenterite).`),
+
+    exame("/dispepsia.ex", "Dispepsia funcional — EDA com biópsias + laboratório · K30",
+`Solicito:
+
+Endoscopia digestiva alta com biópsias (pesquisa de Helicobacter pylori em antro e corpo)
+Hemograma completo
+Ferritina
+Vitamina B12
+Glicemia de jejum
+TSH
+Creatinina
+
+Hipótese diagnóstica: dispepsia funcional (K30)
+
+Observação: se não houver indicação de EDA (< 40 anos, sem alarme), solicitar teste respiratório para Helicobacter pylori (ureia marcada com carbono 13) ou pesquisa de antígeno de H. pylori nas fezes. Suspender IBP 14 dias antes. Ultrassonografia de abdome superior se dor em hipocôndrio direito.`),
+
+    exame("/hp.ex", "H. pylori — diagnóstico não invasivo (teste respiratório ou antígeno fecal) · B96.8",
+`Solicito:
+
+Teste respiratório para Helicobacter pylori (ureia marcada com carbono 13)
+
+OU
+
+Pesquisa de Helicobacter pylori, antígeno nas fezes
+
+Hipótese diagnóstica: infecção por Helicobacter pylori (B96.8) / dispepsia (K30)
+
+Preparo: suspender IBP (omeprazol, pantoprazol, esomeprazol, dexlansoprazol) por 14 dias; suspender antibióticos e bismuto por 4 semanas. Antiácido comum (Mylanta, Gaviscon) pode ser usado até a véspera. Jejum de 6 horas para o teste respiratório.`),
+
+    exame("/hp.sorologia", "H. pylori — sorologia IgG (só quando não der para suspender IBP) · B96.8",
+`Solicito:
+
+Anticorpos IgG anti-Helicobacter pylori, soro
+
+Hipótese diagnóstica: infecção por Helicobacter pylori (B96.8)
+
+Observação: sorologia indica contato prévio e não diferencia infecção ativa de passada. Usar apenas quando não for possível suspender o IBP, em sangramento digestivo recente ou atrofia gástrica extensa. Não serve para controle de cura.`),
+
+    exame("/hp.cura", "H. pylori — controle de erradicação (4 semanas após antibiótico) · B96.8",
+`Solicito:
+
+Teste respiratório para Helicobacter pylori (ureia marcada com carbono 13)
+
+OU
+
+Pesquisa de Helicobacter pylori, antígeno nas fezes
+
+Indicação: controle de erradicação do Helicobacter pylori após tratamento (B96.8)
+
+Preparo: realizar 4 semanas ou mais após o término dos antibióticos, com IBP suspenso por 14 dias antes do exame. Jejum de 6 horas para o teste respiratório.`),
+
+    exame("/eda.ex", "Endoscopia digestiva alta com biópsias + preparo · K30 / K21.9",
+`Solicito:
+
+Endoscopia digestiva alta com sedação
+Biópsia gástrica (antro e corpo) para pesquisa de Helicobacter pylori e estudo histopatológico
+Teste rápido da urease
+
+Hipótese diagnóstica: dispepsia (K30) / doença do refluxo gastroesofágico (K21.9)
+
+Preparo: jejum absoluto de 8 horas (inclusive água nas últimas 4 horas); vir com acompanhante maior de idade; não dirigir no dia. Suspender IBP 14 dias antes se o objetivo incluir pesquisa de H. pylori e se clinicamente possível. Informar uso de anticoagulante, antiagregante, insulina ou caneta para emagrecer/diabetes (semaglutida, tirzepatida, liraglutida), que pode exigir suspensão prévia.`),
+
+    {
+      shortcut: "/colono.ex",
+      label: "Colonoscopia diagnóstica + preparo (escolha a hipótese na janela) · K59.9 / K62.5 / Z12.1",
+      folder: EX,
+      text:
+`Solicito:
+
+Colonoscopia com sedação, com ileoscopia e biópsias conforme achados
+Polipectomia, se necessário
+
+Hipótese diagnóstica: {formmenu: name=Hipótese diagnóstica; default=alteração do hábito intestinal (K59.9); sangramento retal (K62.5); rastreio de neoplasia colorretal (Z12.1); anemia ferropriva a esclarecer (D50.9); diarreia crônica (K52.9); vigilância pós-polipectomia (Z86.0)}
+
+Preparo: dieta sem resíduos (sem folhas, grãos, sementes, frutas com casca) por 2 dias; dieta líquida sem corantes vermelhos na véspera; laxativo conforme protocolo do serviço; jejum de 8 horas; acompanhante maior de idade. Informar uso de anticoagulante, antiagregante, ferro, insulina ou caneta para emagrecer/diabetes (semaglutida, tirzepatida, liraglutida).`
+    },
+
+    exame("/rastreio.ccr", "Rastreio de câncer colorretal ≥ 45 anos (FIT ou colonoscopia) · Z12.1",
+`Solicito:
+
+Pesquisa de sangue oculto nas fezes, método imunoquímico (FIT)
+
+OU
+
+Colonoscopia com sedação
+
+Indicação: rastreamento de câncer colorretal em paciente assintomático com 45 anos ou mais (Z12.1)
+
+Observação: FIT anual ou colonoscopia a cada 10 anos se normal. FIT positivo exige colonoscopia. Parente de 1º grau com câncer colorretal ou adenoma avançado: colonoscopia a partir dos 40 anos ou 10 anos antes da idade do caso índice, a cada 5 anos.`),
+
+    exame("/drge.ex", "DRGE refratária — manometria + impedanciopHmetria · K21.9",
+`Solicito:
+
+Manometria esofágica de alta resolução
+ImpedanciopHmetria esofágica de 24 horas (ou pHmetria esofágica de 24 horas)
+
+Hipótese diagnóstica: doença do refluxo gastroesofágico refratária / sintomas extraesofágicos (K21.9)
+
+Indicação: sintomas persistentes apesar de IBP em dose plena por 8 semanas, EDA sem esofagite erosiva, sintomas atípicos (tosse, rouquidão, pigarro) ou avaliação pré-operatória de fundoplicatura.
+
+Preparo: EDA prévia; suspender IBP 7 dias, bloqueador H2 3 dias e procinéticos 2 dias antes da pHmetria (exame off-therapy). Jejum de 6 horas. A manometria é feita antes, para localizar o esfíncter esofágico inferior.`),
+
+    exame("/disfagia.ex", "Disfagia — EDA com biópsias esofágicas, esofagograma, manometria · R13",
+`Solicito:
+
+Endoscopia digestiva alta com sedação, com biópsias esofágicas (esôfago proximal e distal, pesquisa de esofagite eosinofílica)
+Esofagograma (radiografia contrastada de esôfago, estômago e duodeno)
+Manometria esofágica de alta resolução (se EDA sem lesão obstrutiva)
+
+Hipótese diagnóstica: disfagia (R13)
+
+Observação: disfagia progressiva, para sólidos, com perda de peso ou em idoso exige EDA prioritária. Suspeita de acalasia: manometria e esofagograma. Disfagia orofaríngea (engasgo, tosse ao engolir): avaliação fonoaudiológica e videodeglutograma.`),
+
+    exame("/figado.ex", "Enzimas hepáticas alteradas — painel hepático + sorologias + USG · R74.0 / K76.0",
+`Solicito:
+
+TGO (AST) e TGP (ALT)
+Gama-GT
+Fosfatase alcalina
+Bilirrubinas total e frações
+Albumina
+Tempo de protrombina (TP/INR)
+Hemograma completo com plaquetas
+Glicemia de jejum e hemoglobina glicada
+Colesterol total e frações, triglicerídeos
+Ferritina, ferro sérico e saturação de transferrina
+TSH
+HBsAg
+Anti-HBc total
+Anti-HCV
+Ultrassonografia de abdome total
+
+Hipótese diagnóstica: alteração de enzimas hepáticas (R74.0) / esteatose hepática (K76.0)
+
+Observação: calcular FIB-4 (idade, AST, ALT, plaquetas). FIB-4 ≥ 1,3: solicitar elastografia hepática. Ferritina alta com saturação de transferrina > 45%: investigar hemocromatose.`),
+
+    exame("/esteatose.ex", "Esteatose (MASLD) — perfil metabólico + USG + elastografia se FIB-4 alto · K76.0",
+`Solicito:
+
+TGO (AST) e TGP (ALT)
+Gama-GT
+Hemograma completo com plaquetas
+Albumina
+Glicemia de jejum, hemoglobina glicada e insulina de jejum
+Colesterol total e frações, triglicerídeos
+Ácido úrico
+Ferritina
+TSH
+HBsAg e anti-HCV
+Ultrassonografia de abdome total
+Elastografia hepática transitória (FibroScan), se FIB-4 ≥ 1,3
+
+Hipótese diagnóstica: doença hepática esteatótica associada à disfunção metabólica, MASLD (K76.0)
+
+Observação: repetir ultrassonografia em 90 dias após início do tratamento. Avaliar consumo de álcool.`),
+
+    exame("/hepatites.ex", "Sorologias de hepatites virais (rastreio) · Z11.5",
+`Solicito:
+
+HBsAg
+Anti-HBs
+Anti-HBc total
+Anti-HCV
+Anti-HAV IgG
+Anti-HIV 1 e 2 (mediante consentimento do paciente)
+VDRL
+TGO (AST) e TGP (ALT)
+
+Hipótese diagnóstica: rastreamento de hepatites virais (Z11.5)
+
+Observação: anti-HCV reagente → HCV-RNA quantitativo. HBsAg reagente → HBeAg, anti-HBe e HBV-DNA quantitativo. Anti-HBs negativo e HBsAg negativo: indicar vacina contra hepatite B.`),
+
+    exame("/cirrose.ex", "Seguimento de cirrose — laboratório, alfafetoproteína, USG Doppler, EDA · K74.6",
+`Solicito:
+
+Hemograma completo com plaquetas
+TGO (AST) e TGP (ALT)
+Gama-GT e fosfatase alcalina
+Bilirrubinas total e frações
+Albumina
+Tempo de protrombina (TP/INR)
+Creatinina, ureia, sódio e potássio
+Alfafetoproteína
+Ultrassonografia de abdome total com Doppler do sistema porta
+Endoscopia digestiva alta com sedação (rastreio de varizes esofágicas)
+
+Hipótese diagnóstica: cirrose hepática (K74.6)
+
+Observação: ultrassonografia e alfafetoproteína a cada 6 meses para rastreio de carcinoma hepatocelular. Calcular Child-Pugh e MELD a cada consulta (atalho /meld).`),
+
+    exame("/vesicula.ex", "Vesícula e vias biliares — USG abdome superior + enzimas · K80.2 / R10.1",
+`Solicito:
+
+Ultrassonografia de abdome superior
+Hemograma completo
+TGO (AST) e TGP (ALT)
+Gama-GT e fosfatase alcalina
+Bilirrubinas total e frações
+Amilase e lipase
+
+Hipótese diagnóstica: colelitíase (K80.2) / dor em hipocôndrio direito (R10.1)
+
+Preparo da ultrassonografia: jejum de 8 horas.
+
+Observação: colestase ou dilatação de vias biliares → colangiorressonância. Dor intensa, febre ou icterícia: avaliação em emergência.`),
+
+    exame("/pancreas.ex", "Pâncreas e insuficiência exócrina — elastase fecal + TC · K86.1",
+`Solicito:
+
+Amilase e lipase
+Elastase pancreática fecal
+Glicemia de jejum e hemoglobina glicada
+Cálcio total
+Triglicerídeos
+TGO, TGP, gama-GT, fosfatase alcalina e bilirrubinas
+Vitamina D (25-OH) e vitamina B12
+Tomografia computadorizada de abdome com contraste
+
+Hipótese diagnóstica: insuficiência pancreática exócrina / pancreatite crônica (K86.1)
+
+Observação: elastase fecal < 200 µg/g sugere insuficiência exócrina (< 100 µg/g, grave). Ressonância com colangiorressonância se tomografia inconclusiva.`),
+
+    exame("/celiaca.ex", "Doença celíaca — anti-tTG IgA, IgA total, antiendomísio · K90.0",
+`Solicito:
+
+Anti-transglutaminase tecidual IgA
+IgA total
+Anti-endomísio IgA
+Hemograma completo
+Ferritina
+Vitamina B12 e ácido fólico
+Vitamina D (25-OH)
+TGO (AST) e TGP (ALT)
+
+Hipótese diagnóstica: doença celíaca (K90.0)
+
+Observação: manter dieta com glúten até a coleta e a biópsia. IgA total baixa: dosar anti-transglutaminase IgG ou antigliadina deaminada IgG. Sorologia positiva → EDA com 4 a 6 biópsias de duodeno (incluindo bulbo).`),
+
+    exame("/dii.ex", "Doença inflamatória intestinal — calprotectina + colonoscopia com biópsias · K50.9 / K51.9",
+`Solicito:
+
+Hemograma completo
+PCR (proteína C reativa) e VHS
+Calprotectina fecal
+Ferritina, ferro sérico e saturação de transferrina
+Vitamina B12 e ácido fólico
+Vitamina D (25-OH)
+Albumina
+TGO, TGP, gama-GT e fosfatase alcalina
+Creatinina
+Parasitológico de fezes (3 amostras)
+Pesquisa de toxinas A e B de Clostridioides difficile
+Colonoscopia com sedação, com ileoscopia e biópsias seriadas
+
+Hipótese diagnóstica: doença inflamatória intestinal a esclarecer (K50.9 / K51.9)
+
+Observação: suspeita de Crohn de delgado → enterorressonância. Antes de imunossupressor ou imunobiológico: PPD ou IGRA, radiografia de tórax, HBsAg, anti-HBc, anti-HCV, anti-HIV e sorologia para varicela.`),
+
+    exame("/anemia.gi", "Anemia ferropriva — investigação digestiva (EDA + colonoscopia) · D50.9",
+`Solicito:
+
+Hemograma completo com reticulócitos
+Ferritina
+Ferro sérico, transferrina e saturação de transferrina
+Vitamina B12 e ácido fólico
+PCR (proteína C reativa)
+Anti-transglutaminase IgA e IgA total
+Pesquisa de sangue oculto nas fezes, método imunoquímico
+Endoscopia digestiva alta com sedação e biópsias (gástricas e duodenais)
+Colonoscopia com sedação
+
+Hipótese diagnóstica: anemia ferropriva a esclarecer (D50.9)
+
+Observação: anemia ferropriva em homem ou mulher pós-menopausa exige EDA e colonoscopia. EDA e colonoscopia normais com anemia persistente → cápsula endoscópica.`),
+
+    exame("/proctologia.ex", "Hemorroida, fissura e sangramento retal — retossigmoidoscopia/anuscopia · K64.9 / K60.2 / K62.5",
+`Solicito:
+
+Hemograma completo
+Retossigmoidoscopia flexível (ou colonoscopia se 45 anos ou mais ou sinais de alarme)
+Avaliação proctológica com anuscopia
+
+Hipótese diagnóstica: doença hemorroidária (K64.9) / fissura anal (K60.2) / sangramento retal (K62.5)
+
+Observação: sangue vivo em paciente com 45 anos ou mais, anemia, mudança do hábito intestinal ou história familiar de câncer colorretal → colonoscopia.`),
+
+    exame("/parasitose.ex", "Parasitose intestinal — parasitológico + Baermann-Moraes · B82.9",
+`Solicito:
+
+Parasitológico de fezes (3 amostras em dias alternados)
+Pesquisa de antígeno de Giardia lamblia nas fezes
+Pesquisa de Strongyloides stercoralis (método de Baermann-Moraes)
+Hemograma completo (eosinófilos)
+
+Hipótese diagnóstica: parasitose intestinal (B82.9)
+
+Observação: eosinofilia com parasitológico negativo → pesquisar estrongiloidíase antes de corticoide ou imunossupressor.`),
+
+    // =========================================================================
+    // 02.2. GASTRO · TRATAMENTOS (abre uma janela rápida: Enter insere a receita;
+    // marque "Incluir resumo clínico" para levar também o resumo ao prontuário)
+    // Doses para adulto. Idoso: checar Beers, QT e função renal antes de colar.
+    // =========================================================================
+    tratamento("/sibo", "SIBO por hidrogênio — rifaximina 14 dias (1ª linha)",
+`Supercrescimento bacteriano do intestino delgado (SIBO). Excesso de bactérias no delgado causa distensão, flatulência, dor e diarreia, com possível má absorção (B12, ferro, vitaminas lipossolúveis). Diagnóstico pelo teste respiratório com lactulose ou glicose (aumento de H2 ≥ 20 ppm em até 90 min). Tratar a causa predisponente (IBP crônico, hipomotilidade, cirurgia prévia, diabetes, hipotireoidismo). Recidiva em até 40% em 9 meses.`,
+`Uso oral
+
+1. Rifaximina 550 mg (Xifaxan ou genérico) ........ 42 comprimidos
+   Tomar 1 comprimido de 8 em 8 horas, por 14 dias.
+
+2. Probiótico 20 bilhões UFC ........ 30 doses
+   Tomar 1 dose ao dia, iniciar após o término do antibiótico, por 30 dias.
+
+3. Simeticona 125 mg (Luftal Max, genérico) ........ 1 caixa
+   Tomar 1 cápsula até 3 vezes ao dia, se gases ou distensão.
+
+Orientações:
+- Dieta low FODMAP durante o tratamento e por 4 a 6 semanas depois, com reintrodução gradual.
+- Intervalo de 4 horas entre as refeições, sem beliscar (favorece o complexo motor migratório).
+- Evitar álcool. Rever necessidade de IBP e opioides.
+- Retorno em 4 a 6 semanas para avaliar resposta.`),
+
+    tratamento("/sibo.alt", "SIBO sem rifaximina (custo) — escolha 1 antibiótico na janela",
+`SIBO com tratamento alternativo à rifaximina (custo ou indisponibilidade). Eficácia menor e mais efeitos sistêmicos. Esquema por 10 a 14 dias. Recidiva frequente: considerar ciclos rotativos. Ciprofloxacino: evitar em idosos com risco de tendinopatia, aneurisma de aorta ou QT longo.`,
+`Uso oral
+
+{note}{formmenu: name=Antibiótico; default=Amoxicilina + clavulanato; Metronidazol; Ciprofloxacino}{endnote}{if: Antibiótico contains 'Amoxicilina'}1. Amoxicilina 875 mg + clavulanato de potássio 125 mg (Clavulin BD, genérico) ........ 20 comprimidos
+   Tomar 1 comprimido de 12 em 12 horas, por 10 dias.{elseif: Antibiótico contains 'Metronidazol'}1. Metronidazol 250 mg (Flagyl, genérico) ........ 30 comprimidos
+   Tomar 1 comprimido de 8 em 8 horas, por 10 dias. Não ingerir álcool até 48 h após o término.{else}1. Ciprofloxacino 500 mg (Cipro, genérico) ........ 20 comprimidos
+   Tomar 1 comprimido de 12 em 12 horas, por 10 dias.{endif}
+
+2. Probiótico 20 bilhões UFC ........ 30 doses
+   Tomar 1 dose ao dia, após o antibiótico, por 30 dias.
+
+Orientações:
+- Dieta low FODMAP por 4 a 6 semanas.{if: Antibiótico contains 'Cipro'}
+- Suspender e avisar se dor ou inchaço em tendão, palpitações ou diarreia intensa.{endif}`),
+
+    tratamento("/imo", "IMO (metano) — rifaximina + metronidazol 14 dias + macrogol",
+`Supercrescimento intestinal de metanogênicos (IMO). Arqueias produtoras de metano (Methanobrevibacter smithii) lentificam o trânsito e causam constipação e distensão. Diagnóstico: metano ≥ 10 ppm em qualquer momento do teste respiratório. Tratamento combinado, pois a rifaximina isolada tem resposta baixa. Neomicina oral não é comercializada no Brasil; usa-se metronidazol em associação.`,
+`Uso oral
+
+1. Rifaximina 550 mg (Xifaxan ou genérico) ........ 28 comprimidos
+   Tomar 1 comprimido de 12 em 12 horas, por 14 dias.
+
+2. Metronidazol 250 mg (Flagyl, genérico) ........ 42 comprimidos
+   Tomar 1 comprimido de 8 em 8 horas, por 14 dias. Não ingerir álcool até 48 h após o término.
+
+3. Macrogol 3350 + eletrólitos (Muvinlax) ........ 1 caixa
+   Diluir 1 sachê em 125 mL de água, 1 a 2 vezes ao dia, ajustar para fezes macias.
+
+4. Probiótico 20 bilhões UFC ........ 30 doses
+   Tomar 1 dose ao dia, após os antibióticos, por 30 dias.
+
+Orientações:
+- Dieta low FODMAP por 4 a 6 semanas.
+- Hidratação de 2 litros/dia e atividade física.
+- Retorno em 4 a 6 semanas.`),
+
+    tratamento("/siid", "SII com diarreia — 1ª linha (pinavério, loperamida, hortelã-pimenta)",
+`Síndrome do intestino irritável com predomínio de diarreia (SII-D), Roma IV: dor abdominal recorrente ≥ 1 dia/semana nos últimos 3 meses, associada à evacuação ou à mudança de frequência/forma das fezes, com > 25% das evacuações Bristol 6-7. Início ≥ 6 meses. Diagnóstico após excluir celíaca, DII, infecção e sinais de alarme (exames: /siid.ex). Tratamento por sintoma dominante, em degraus: 1) dieta e antiespasmódico; 2) rifaximina ou tricíclico em dose baixa (/siid.2); 3) terapia cérebro-intestino.`,
+`Uso oral
+
+1. Brometo de pinavério 100 mg (Dicetel, genérico) ........ 60 comprimidos
+   Tomar 1 comprimido de 12 em 12 horas, junto às refeições, com água, sem deitar logo após, por 30 dias.
+
+2. Loperamida 2 mg (Imosec, genérico) ........ 1 caixa
+   Tomar 1 comprimido após cada evacuação líquida, se necessário. Máximo de 4 comprimidos ao dia.
+
+3. Probiótico 20 bilhões UFC ........ 30 doses
+   Tomar 1 dose ao dia, por 30 dias.
+
+4. Óleo de hortelã-pimenta (Mentha piperita) 0,2 mL, cápsula gastrorresistente (manipulado) ........ 90 cápsulas
+   Tomar 1 cápsula 30 minutos antes das refeições, 3 vezes ao dia, por 30 dias. Evitar se refluxo importante.
+
+Orientações:
+- Dieta low FODMAP por 4 a 6 semanas, depois reintrodução gradual.
+- Reduzir café, álcool, refrigerante e adoçantes (sorbitol, xilitol).
+- Diário de sintomas e alimentos.
+- Retorno em 6 a 8 semanas.`),
+
+    tratamento("/siid.2", "SII-D refratária — rifaximina + amitriptilina (opção nortriptilina na janela)",
+`SII-D refratária à primeira linha (sem resposta em 8 a 12 semanas). Rifaximina melhora distensão e diarreia (resposta ~40%, pode repetir até 2 vezes na recidiva). Amitriptilina em dose baixa age como neuromodulador visceral para dor, com efeito obstipante útil na SII-D. Escolher conforme o sintoma dominante: distensão/diarreia → rifaximina; dor → tricíclico. Amitriptilina é Beers: em paciente idoso, marcar a troca por nortriptilina (10-25 mg, Pamelor). ECG se cardiopata ou com outras drogas que alargam o QT. Tricíclico exige receita de controle especial (C1) em 2 vias.`,
+`{formtoggle: name=Trocar amitriptilina por nortriptilina (paciente idoso); default=no}{endformtoggle}Uso oral
+
+1. Rifaximina 550 mg (Xifaxan ou genérico) ........ 42 comprimidos
+   Tomar 1 comprimido de 8 em 8 horas, por 14 dias.
+
+{if: Trocar amitriptilina por nortriptilina (paciente idoso)}2. Cloridrato de nortriptilina 10 mg (Pamelor, genérico) ........ 30 cápsulas
+   Tomar 1 cápsula (10 mg) à noite por 2 semanas; se bem tolerado, 2 cápsulas (20 mg) à noite, por 3 meses.
+
+Orientações:
+- Nortriptilina pode causar boca seca, sonolência, tontura ao levantar e constipação. Levantar devagar. Não suspender sem orientação.{else}2. Cloridrato de amitriptilina 25 mg (Amytril, genérico) ........ 30 comprimidos
+   Tomar 1/2 comprimido (12,5 mg) à noite por 2 semanas, depois 1 comprimido (25 mg) à noite, por 3 meses.
+
+Orientações:
+- Amitriptilina pode causar boca seca, sonolência e constipação. Não suspender sem orientação.{endif}
+- Manter dieta low FODMAP e antiespasmódico.`),
+
+    tratamento("/siic", "SII com constipação — 1ª linha (psyllium, macrogol, pinavério, hortelã)",
+`Síndrome do intestino irritável com predomínio de constipação (SII-C), Roma IV: dor abdominal recorrente ≥ 1 dia/semana nos últimos 3 meses, associada à evacuação ou à mudança de frequência/forma das fezes, com > 25% das evacuações Bristol 1-2 e < 25% Bristol 6-7. Diferente da constipação funcional, a dor é o sintoma central. Excluir hipotireoidismo, hipercalcemia, medicações constipantes e sinais de alarme (exames: /siic.ex). Tratamento em degraus: 1) fibra solúvel, macrogol e antiespasmódico; 2) prucaloprida e neuromodulador (/siic.2); 3) avaliar dissinergia evacuatória (manometria anorretal) e biofeedback.`,
+`Uso oral
+
+1. Psyllium (Plantago ovata) 3,4 g por dose (Metamucil sachê 5,85 g; Plantaben envelope 3,5 g) ........ 1 frasco/caixa
+   Diluir 1 sachê ou 1 colher de sobremesa em 240 mL de água, 1 vez ao dia, aumentando para 2 vezes ao dia após 1 semana. Ingerir mais 1 copo de água em seguida.
+
+2. Macrogol 3350 + eletrólitos (Muvinlax) ........ 1 caixa
+   Diluir 1 sachê em 125 mL de água, 1 a 2 vezes ao dia, ajustar para fezes macias (Bristol 4).
+
+3. Brometo de pinavério 100 mg (Dicetel, genérico) ........ 60 comprimidos
+   Tomar 1 comprimido de 12 em 12 horas, junto às refeições, com água, por 30 dias.
+
+4. Óleo de hortelã-pimenta (Mentha piperita) 0,2 mL, cápsula gastrorresistente (manipulado) ........ 90 cápsulas
+   Tomar 1 cápsula 30 minutos antes das refeições, 3 vezes ao dia, por 30 dias. Evitar se refluxo importante.
+
+Orientações:
+- Hidratação de 2 litros/dia e atividade física regular.
+- Sentar no vaso 10 a 15 minutos após o café da manhã, com os pés apoiados num banquinho.
+- Não segurar a vontade de evacuar.
+- Dieta low FODMAP se distensão importante.
+- Evitar laxante estimulante de uso contínuo.
+- Retorno em 6 a 8 semanas.`),
+
+    tratamento("/siic.2", "SII-C refratária — prucaloprida 2 mg + resgates (opção 1 mg na janela)",
+`SII-C refratária (sem resposta em 8 a 12 semanas). Prucaloprida (agonista 5-HT4) acelera o trânsito colônico; avaliar resposta em 4 semanas. Na bula brasileira, indicada para constipação crônica em mulheres sem resposta aos laxantes; em homens e na SII-C o uso é off-label. Acima de 65 anos ou TFG < 30: 1 mg ao dia. Neuromodulador para dor: preferir ISRS (não constipa) em vez de tricíclico. Persistindo, solicitar manometria anorretal para dissinergia e considerar IMO (teste respiratório com metano: /imo.ex). Resolor 2 mg com 28 comprimidos custa cerca de R$ 274-321.`,
+`{formtoggle: name=Prucaloprida 1 mg (acima de 65 anos ou TFG < 30); default=no}{endformtoggle}Uso oral
+
+{if: Prucaloprida 1 mg (acima de 65 anos ou TFG < 30)}1. Succinato de prucaloprida 1 mg (Resolor) ........ 28 comprimidos
+   Tomar 1 comprimido ao dia, a qualquer hora, por 28 dias.{else}1. Succinato de prucaloprida 2 mg (Resolor) ........ 28 comprimidos
+   Tomar 1 comprimido ao dia, a qualquer hora, por 28 dias.{endif}
+
+2. Lactulose 667 mg/mL (Lactulona, Farlac) ........ 1 frasco
+   Tomar 15 mL à noite se não evacuar em 48 horas. Pode piorar a distensão.
+
+3. Bisacodil 5 mg (Dulcolax, Lactopurga) ........ 1 caixa
+   Tomar 1 a 2 drágeas à noite, apenas como resgate, no máximo 2 vezes por semana.
+
+Orientações:
+- Manter psyllium, macrogol e antiespasmódico.
+- Suspender o Resolor e avisar se dor abdominal intensa, palpitações ou diarreia persistente.`),
+
+    tratamento("/siim", "SII mista — antiespasmódico (escolha na janela) + fibra + medicação por fase",
+`Síndrome do intestino irritável com hábito misto (SII-M), Roma IV: dor abdominal recorrente associada à evacuação, com > 25% das evacuações Bristol 1-2 e > 25% Bristol 6-7. Alternância entre constipação e diarreia. Tratar o eixo dor e distensão com antiespasmódico e dieta, e as fases com medicação sob demanda. Investigar como na SII-D (/siim.ex: celíaca, calprotectina, tireoide).`,
+`Uso oral
+
+{note}{formmenu: name=Antiespasmódico; default=Otilônio (Lonium); Mebeverina (Duspatalin); Trimebutina (Digedrat)}{endnote}{if: Antiespasmódico contains 'Mebeverina'}1. Cloridrato de mebeverina 200 mg (Duspatalin) ........ 60 cápsulas
+   Tomar 1 cápsula de 12 em 12 horas, 20 minutos antes das refeições, por 30 dias.{elseif: Antiespasmódico contains 'Trimebutina'}1. Maleato de trimebutina 200 mg (Digedrat) ........ 90 cápsulas
+   Tomar 1 cápsula de 8 em 8 horas, antes das refeições, por 30 dias.{else}1. Brometo de otilônio 40 mg (Lonium) ........ 90 comprimidos
+   Tomar 1 comprimido 20 minutos antes das refeições, 3 vezes ao dia, por 30 dias.{endif}
+
+2. Psyllium (Plantago ovata) 3,4 g por dose (Metamucil sachê 5,85 g; Plantaben envelope 3,5 g) ........ 1 frasco/caixa
+   Diluir 1 sachê ou 1 colher de sobremesa em 240 mL de água, 1 vez ao dia. Regula tanto as fezes endurecidas quanto as amolecidas.
+
+3. Probiótico 20 bilhões UFC ........ 30 doses
+   Tomar 1 dose ao dia, por 30 dias.
+
+4. Loperamida 2 mg (Imosec, genérico) ........ 1 caixa
+   Somente nas fases de diarreia: 1 comprimido após evacuação líquida, máximo de 4 ao dia.
+
+5. Macrogol 3350 + eletrólitos (Muvinlax) ........ 1 caixa
+   Somente nas fases de constipação: 1 sachê em 125 mL de água, 1 vez ao dia.
+
+Orientações:
+- Dieta low FODMAP por 4 a 6 semanas.
+- Diário de fezes (Bristol) e alimentos.
+- Hidratação e atividade física regulares.
+- Retorno em 6 a 8 semanas.`),
+
+    tratamento("/constip", "Constipação funcional — macrogol 1ª linha + psyllium + resgate",
+`Constipação funcional, Roma IV. Há 3 meses, com início há 6 meses ou mais, ≥ 2 de: esforço, fezes endurecidas (Bristol 1-2), sensação de evacuação incompleta, sensação de obstrução anorretal ou manobras manuais, em > 25% das evacuações, ou < 3 evacuações por semana. Sem critérios de SII e sem fezes amolecidas sem laxante. Rever medicações constipantes (opioides, anticolinérgicos, bloqueador de canal de cálcio, ferro, antidepressivos). Tratamento em degraus: fibra e hidratação → macrogol → estimulante de resgate → prucaloprida (/siic.2) → investigar dissinergia (manometria anorretal). No idoso, prefira macrogol a lactulose (distende) e evite óleo mineral (risco de aspiração).`,
+`Uso oral
+
+1. Macrogol 3350 + eletrólitos (Muvinlax) ........ 1 caixa
+   Diluir 1 sachê em 125 mL de água, 1 a 2 vezes ao dia. Ajustar a dose para 1 evacuação macia ao dia. Manter por pelo menos 2 a 3 meses, com retirada gradual.
+
+2. Psyllium (Plantago ovata) 3,4 g por dose (Metamucil sachê 5,85 g; Plantaben envelope 3,5 g) ........ 1 frasco/caixa
+   Diluir 1 sachê ou 1 colher de sobremesa em 240 mL de água, 1 vez ao dia. Aumentar aos poucos.
+
+3. Picossulfato de sódio 7,5 mg/mL (Guttalax, Diltin) ........ 1 frasco
+   Somente como resgate se não evacuar em 3 dias: 10 a 20 gotas à noite.
+
+Orientações:
+- Hidratação de 2 litros/dia, frutas (mamão, ameixa, kiwi) e atividade física.
+- Treino evacuatório: sentar no vaso 10 a 15 minutos após o café da manhã, com os pés apoiados num banquinho.
+- Não segurar a vontade de evacuar.
+- Retorno em 6 a 8 semanas.`),
+
+    tratamento("/dab", "Diarreia por ácidos biliares — prova terapêutica com colestiramina",
+`Diarreia por má absorção de ácidos biliares. Ácidos biliares não reabsorvidos no íleo chegam ao cólon e causam diarreia aquosa, urgência e piora pós-prandial. Comum após colecistectomia, ressecção ileal, doença de Crohn ileal e em até 1/3 dos casos de SII-D. No Brasil não há teste específico de rotina (SeHCAT); o diagnóstico é por prova terapêutica com sequestrador de ácidos biliares. Resposta em até 1 semana reforça o diagnóstico. Uso off-label: a bula do Questran Light indica hipercolesterolemia. Colestiramina interfere na absorção de levotiroxina, varfarina, digoxina, anticoncepcional e vitaminas lipossolúveis; em uso prolongado, dosar vitamina D e INR. Questran Light com 50 envelopes custa cerca de R$ 480-575.`,
+`Uso oral
+
+1. Colestiramina 4 g, pó para suspensão (Questran Light) ........ 1 caixa com 50 envelopes
+   Diluir 1 envelope em 150 mL de água ou suco, 1 vez ao dia, antes do café da manhã. Se necessário, aumentar para 1 envelope 2 vezes ao dia após 1 semana. Usar a menor dose que controle a diarreia.
+
+Orientações:
+- Tomar outros medicamentos 1 hora antes ou 4 a 6 horas depois da colestiramina, pois ela reduz a absorção deles.
+- Pode causar constipação, gases e distensão.
+- Reduzir gorduras na dieta.
+- Retorno em 4 semanas.`),
+
+    tratamento("/estufa", "Distensão e estufamento funcional — enzimas, probiótico, simeticona, hortelã",
+`Distensão/estufamento abdominal funcional, Roma IV: sensação recorrente de abdome cheio, pressão ou gases, ou distensão visível, ≥ 1 dia/semana nos últimos 3 meses, sem critérios de SII, dispepsia ou constipação funcional. Mecanismos: fermentação de carboidratos, hipersensibilidade visceral e dissinergia abdominofrênica (o diafragma desce e a parede abdominal relaxa após as refeições). Excluir intolerância à lactose, SIBO, celíaca e constipação. Se persistir ou piorar ao longo do dia, investigar SIBO/IMO (/sibo.ex).`,
+`Uso oral
+
+1. Enzimas digestivas (manipulado) ........ 60 cápsulas
+   Pancreatina 200 mg + bromelina 100 mg + papaína 100 mg + lactase 3.000 FCC + alfa-galactosidase 150 GalU, por cápsula.
+   Tomar 1 cápsula no início do almoço e do jantar, por 30 dias.
+
+2. Probiótico 20 bilhões UFC ........ 30 doses
+   Tomar 1 dose ao dia, por 30 dias.
+
+3. Simeticona 125 mg (Luftal Max, genérico) ........ 1 caixa
+   Tomar 1 cápsula até 3 vezes ao dia, após as refeições, se necessário.
+
+4. Óleo de hortelã-pimenta (Mentha piperita) 0,2 mL, cápsula gastrorresistente (manipulado) ........ 60 cápsulas
+   Tomar 1 cápsula 30 minutos antes do almoço e do jantar, por 30 dias.
+
+Orientações:
+- Comer devagar, mastigar bem, evitar chiclete, canudo e bebidas gaseificadas.
+- Reduzir feijão, repolho, cebola, adoçantes (sorbitol, xilitol) e excesso de frutas.
+- Dieta low FODMAP por 4 a 6 semanas se não houver melhora.
+- Exercício de respiração diafragmática após as refeições.
+- Retorno em 4 a 6 semanas.`),
+
+    tratamento("/lactose", "Intolerância à lactose — lactase antes dos laticínios + orientação",
+`Intolerância à lactose (hipolactasia). Deficiência de lactase leva à fermentação da lactose no cólon, com distensão, flatulência, dor e diarreia 30 min a 2 h após laticínios. A maioria tolera até 12 g de lactose por refeição (1 copo de leite). Não é preciso excluir laticínios por completo: queijos curados e iogurte costumam ser tolerados. Diagnóstico pelo teste respiratório de hidrogênio com lactose (/lactose.ex) ou pela prova terapêutica.`,
+`Uso oral
+
+1. Lactase 10.000 FCC (Lactosil, Lacday) ........ 1 caixa
+   Tomar 1 cápsula ou comprimido imediatamente antes de refeições com leite ou derivados.
+
+2. Probiótico 20 bilhões UFC ........ 30 doses
+   Tomar 1 dose ao dia, por 30 dias.
+
+Orientações:
+- Preferir leite e derivados sem lactose ou com baixo teor.
+- Queijos curados (parmesão, muçarela, prato) e iogurte natural costumam ser bem tolerados.
+- Manter fonte de cálcio na dieta (sem lactose, vegetais verde-escuros, sardinha).
+- Ler rótulos: lactose aparece em pães, embutidos e medicamentos.`),
+
+    tratamento("/dispepsia", "Dispepsia funcional — IBP + procinético (escolha IBP e procinético na janela)",
+`Dispepsia funcional, Roma IV: plenitude pós-prandial, saciedade precoce, dor ou queimação epigástrica, há 3 meses com início há 6 meses ou mais, sem lesão estrutural na EDA. Subtipos: síndrome do desconforto pós-prandial (plenitude e saciedade → procinético) e síndrome da dor epigástrica (dor e queimação → IBP). Pesquisar e erradicar H. pylori. EDA se idade ≥ 40 anos ou sinais de alarme (/dispepsia.ex). Domperidona alarga o QT: evitar em cardiopata, QT longo ou com claritromicina, ondansetrona, azólicos ou antiarrítmicos; bromoprida é alternativa. Refratária em 8 semanas: amitriptilina 10-25 mg à noite (nortriptilina no idoso) ou buspirona 10 mg 3x/dia antes das refeições (receita de controle especial C1 em 2 vias).`,
+`Uso oral
+
+{note}{formmenu: name=IBP; default=Dexlansoprazol 30 mg (Dexilant); Pantoprazol 40 mg (econômico)}{endnote}{if: IBP contains 'Pantoprazol'}1. Pantoprazol 40 mg (Pantozol, genérico) ........ 60 comprimidos
+   Tomar 1 comprimido 30 minutos antes do café da manhã, por 60 dias.{else}1. Dexlansoprazol 30 mg (Dexilant) ........ 2 caixas com 30 cápsulas
+   Tomar 1 cápsula pela manhã, em jejum, por 60 dias.{endif}
+
+{note}{formmenu: name=Procinético; default=Domperidona 10 mg; Bromoprida 10 mg}{endnote}{if: Procinético contains 'Bromoprida'}2. Bromoprida 10 mg (Digesan, genérico) ........ 30 cápsulas
+   Tomar 1 cápsula 15 minutos antes do jantar, por 30 dias. Máximo de 3 cápsulas ao dia.{else}2. Domperidona 10 mg (Motilium, genérico) ........ 30 comprimidos
+   Tomar 1 comprimido 15 minutos antes do jantar, por 30 dias. Máximo de 3 comprimidos ao dia.{endif}
+
+3. Probiótico 20 bilhões UFC ........ 30 doses
+   Tomar 1 dose ao dia, por 30 dias.
+
+4. Hidróxido de alumínio + hidróxido de magnésio + simeticona, suspensão (Mylanta Plus, Simeco Plus) ........ 1 frasco
+   Tomar 10 mL após as refeições e ao deitar, se azia.
+
+Orientações:
+- Fracionar as refeições em porções menores, mastigar bem.
+- Evitar frituras, gordura, café em excesso, álcool e cigarro.
+- Evitar anti-inflamatórios e aspirina.
+- Não deitar até 2 horas após as refeições.
+- Retorno em 8 semanas.`),
+
+    tratamento("/hp.quad", "H. pylori — quádrupla com bismuto 14 dias (1ª linha, V Consenso)",
+`Erradicação do Helicobacter pylori com quádrupla com bismuto, 1ª linha preferencial do V Consenso Brasileiro (2026), por 14 dias. Independe da resistência à claritromicina; indicada também em quem já usou macrolídeo ou tem alergia à penicilina. Bismuto e tetraciclina costumam exigir farmácia de manipulação ou têm disponibilidade irregular: confirmar antes. Tetraciclina é contraindicada na gestação e abaixo de 8 anos. Metronidazol interage com varfarina e lítio. Antibióticos: receita em 2 vias. Controle de cura obrigatório (/hp.cura).`,
+`Uso oral
+
+1. Pantoprazol 40 mg (Pantozol, genérico) ........ 28 comprimidos
+   Tomar 1 comprimido 30 minutos antes do café da manhã e 30 minutos antes do jantar, por 14 dias.
+
+2. Subcitrato de bismuto coloidal 120 mg, cápsula (manipulado) ........ 56 cápsulas
+   Tomar 1 cápsula 4 vezes ao dia (após café, almoço, jantar e ao deitar), por 14 dias.
+
+3. Cloridrato de tetraciclina 500 mg (genérico) ........ 56 cápsulas
+   Tomar 1 cápsula 4 vezes ao dia, com água, por 14 dias. Não tomar com leite, antiácido, ferro ou cálcio (intervalo de 2 horas).
+
+4. Metronidazol 400 mg (Flagyl, genérico) ........ 42 comprimidos
+   Tomar 1 comprimido de 8 em 8 horas, após as refeições, por 14 dias.
+
+5. Probiótico 20 bilhões UFC ........ 30 doses
+   Tomar 1 dose ao dia, 2 horas longe dos antibióticos, por 30 dias.
+
+Orientações:
+- Não ingerir álcool durante o tratamento e até 48 horas após o metronidazol.
+- O bismuto escurece as fezes e a língua; é esperado.
+- Tetraciclina: tomar sentado ou em pé, sem deitar por 30 minutos; evitar sol.
+- Controle de cura: teste respiratório com ureia ou antígeno fecal, 4 semanas ou mais após o fim dos antibióticos, com IBP suspenso 14 dias antes.`),
+
+    tratamento("/hp.tripla", "H. pylori — tríplice padrão 14 dias (opção de somar bismuto na janela)",
+`Erradicação do Helicobacter pylori com tríplice padrão por 14 dias. Usar apenas se o paciente nunca usou claritromicina ou outro macrolídeo (azitromicina, eritromicina) e não tem alergia à penicilina. O V Consenso prefere a versão otimizada (somar bismuto). A apresentação pronta Pyloripac 14 blisters (lansoprazol + claritromicina + amoxicilina) substitui os itens de amoxicilina, claritromicina e IBP. Claritromicina alarga o QT e interage com estatinas, domperidona e varfarina. Controle de cura obrigatório (/hp.cura).`,
+`{formtoggle: name=Somar bismuto (versão otimizada); default=no}{endformtoggle}Uso oral
+
+1. Amoxicilina 500 mg (Amoxil, genérico) ........ 56 cápsulas
+   Tomar 2 cápsulas (1 g) de 12 em 12 horas, por 14 dias.
+
+2. Claritromicina 500 mg (Klaricid, genérico) ........ 28 comprimidos
+   Tomar 1 comprimido de 12 em 12 horas, por 14 dias.
+
+3. Pantoprazol 40 mg (Pantozol, genérico) ........ 28 comprimidos
+   Tomar 1 comprimido 30 minutos antes do café da manhã e 30 minutos antes do jantar, por 14 dias.
+
+{if: Somar bismuto (versão otimizada)}4. Subcitrato de bismuto coloidal 120 mg, cápsula (manipulado) ........ 56 cápsulas
+   Tomar 1 cápsula 4 vezes ao dia (após café, almoço, jantar e ao deitar), por 14 dias.
+
+5. Probiótico 20 bilhões UFC ........ 30 doses{else}4. Probiótico 20 bilhões UFC ........ 30 doses{endif}
+   Tomar 1 dose ao dia, 2 horas longe dos antibióticos, por 30 dias.
+
+Orientações:
+- Usar todos os medicamentos juntos, durante os 14 dias, mesmo que melhore.
+- Evitar álcool durante o tratamento.
+- Gosto metálico e fezes amolecidas podem ocorrer.{if: Somar bismuto (versão otimizada)}
+- O bismuto escurece as fezes e a língua; é esperado.{endif}
+- Suspender e procurar atendimento se urticária, inchaço no rosto, falta de ar ou diarreia intensa com sangue.
+- Controle de cura: teste respiratório com ureia ou antígeno fecal, 4 semanas ou mais após o fim dos antibióticos, com IBP suspenso 14 dias antes.`),
+
+    tratamento("/hp.pal", "H. pylori — resgate PAL com levofloxacino 14 dias",
+`Resgate na falha de erradicação do Helicobacter pylori (não repetir claritromicina). Esquema PAL: pantoprazol + amoxicilina + levofloxacino por 14 dias. Se a falha foi com a quádrupla com bismuto, PAL é a opção; se foi com a tríplice, preferir a quádrupla com bismuto ou PAL. Após 2 falhas: cultura com antibiograma ou PCR para resistência. Levofloxacino é Beers no idoso (tendinopatia, delírio, hipoglicemia, aneurisma de aorta) e alarga o QT.`,
+`Uso oral
+
+1. Pantoprazol 40 mg (Pantozol, genérico) ........ 28 comprimidos
+   Tomar 1 comprimido 30 minutos antes do café da manhã e 30 minutos antes do jantar, por 14 dias.
+
+2. Amoxicilina 500 mg (Amoxil, genérico) ........ 56 cápsulas
+   Tomar 2 cápsulas (1 g) de 12 em 12 horas, por 14 dias.
+
+3. Levofloxacino 500 mg (Tavanic, genérico) ........ 14 comprimidos
+   Tomar 1 comprimido ao dia, por 14 dias.
+
+4. Probiótico 20 bilhões UFC ........ 30 doses
+   Tomar 1 dose ao dia, 2 horas longe dos antibióticos, por 30 dias.
+
+Orientações:
+- Evitar álcool e exposição solar intensa.
+- Suspender e avisar se dor ou inchaço em tendão (calcanhar), palpitações ou diarreia intensa.
+- Separar levofloxacino de antiácido, ferro, cálcio e zinco por 2 horas.
+- Controle de cura: teste respiratório com ureia ou antígeno fecal, 4 semanas ou mais após o fim dos antibióticos, com IBP suspenso 14 dias antes.`),
+
+    tratamento("/gea", "Gastroenterite aguda — reidratação, racecadotrila, boulardii, ondansetrona",
+`Gastroenterite aguda. Diarreia com ou sem vômitos há menos de 14 dias, geralmente viral e autolimitada (3 a 7 dias). A prioridade é a hidratação oral. Antibiótico só em disenteria com febre alta, imunossupressão ou sepse. Loperamida contraindicada se febre ou sangue nas fezes. Ondansetrona alarga o QT: evitar com domperidona, claritromicina ou QT longo conhecido. No idoso, atenção à desidratação e à suspensão temporária de diurético e IECA/BRA.`,
+`Uso oral
+
+1. Sais para reidratação oral (Hidrafix, Floralyte) ........ 1 caixa/frasco
+   Beber 1 copo (200 mL) após cada evacuação líquida ou vômito, em pequenos goles, e ao longo do dia.
+
+2. Racecadotrila 100 mg (Tiorfan) ........ 1 caixa
+   Tomar 1 cápsula de 8 em 8 horas, até a diarreia parar, por no máximo 7 dias.
+
+3. Saccharomyces boulardii 200 mg (Floratil, Repoflor) ........ 1 caixa
+   Tomar 1 cápsula de 12 em 12 horas, por 5 dias.
+
+4. Ondansetrona 4 mg, orodispersível (Vonau Flash, genérico) ........ 10 comprimidos
+   Dissolver 1 comprimido na língua de 8 em 8 horas, se náuseas ou vômitos.
+
+5. Butilbrometo de escopolamina 10 mg (Buscopan, genérico) ........ 20 drágeas
+   Tomar 1 drágea de 8 em 8 horas, se cólica.
+
+Orientações:
+- Manter alimentação leve (arroz, batata, frango, banana, torradas); evitar leite, gordura, álcool e refrigerante.
+- Lavar as mãos após ir ao banheiro e antes de preparar alimentos.
+- Procurar emergência se sangue nas fezes, febre acima de 38,5 °C, vômitos que impeçam beber líquidos, tontura, pouca urina ou diarreia por mais de 7 dias.`),
+
+    tratamento("/parasitose", "Desparasitação empírica — albendazol + secnidazol + ivermectina por peso",
+`Desparasitação empírica em queixas de inapetência, constipação, diarreia, distensão ou prurido anal, em região de alta prevalência. Cobre helmintos (albendazol), protozoários como Giardia e ameba (secnidazol) e Strongyloides (ivermectina). Colher o parasitológico antes, se for investigar (/parasitose.ex). Albendazol e secnidazol são contraindicados na gestação (1º trimestre) e ivermectina na gestação e amamentação: confirmar antes. Antes de corticoide ou imunossupressor, tratar ou excluir estrongiloidíase.`,
+`Uso oral
+
+1. Albendazol 400 mg (Zentel, genérico) ........ 3 comprimidos
+   Tomar 1 comprimido ao dia, após o almoço, por 3 dias.
+
+2. Secnidazol 1.000 mg (Secnidal, genérico) ........ 2 comprimidos
+   Tomar os 2 comprimidos juntos, à noite, após o jantar, em dose única.
+
+3. Ivermectina 6 mg (Revectina, genérico) ........ 1 caixa
+   Dose única, em jejum, conforme o peso: 15 a 24 kg: 1/2 comprimido; 25 a 35 kg: 1; 36 a 50 kg: 1 e 1/2; 51 a 65 kg: 2; 66 a 79 kg: 2 e 1/2; 80 kg ou mais: 3. Repetir a mesma dose em 7 dias.
+
+Orientações:
+- Não ingerir álcool até 48 horas após o secnidazol.
+- Tratar os contactantes da casa se houver oxiúros (prurido anal).
+- Lavar bem frutas e verduras, beber água filtrada, cortar as unhas.`),
+
+    tratamento("/hemorroida", "Crise hemorroidária — diosmina + psyllium + pomada (escolha na janela)",
+`Crise hemorroidária. Sangue vivo no papel ou no vaso, prolapso, desconforto e prurido. Base do tratamento: fibra, hidratação, evitar esforço, flavonoide e pomada por curto período. Hemorroida externa trombosada com dor intensa nas primeiras 72 horas: encaminhar para excisão. Sangramento retal com 45 anos ou mais, anemia ou mudança do hábito intestinal: colonoscopia (/proctologia.ex).`,
+`Uso oral
+
+1. Diosmina 450 mg + hesperidina 50 mg (Daflon 500, Diosmin) ........ 3 caixas com 30 comprimidos
+   Dias 1 a 4: 3 comprimidos de 12 em 12 horas. Dias 5 a 7: 2 comprimidos de 12 em 12 horas. A partir do dia 8: 1 comprimido de 12 em 12 horas, até terminar.
+
+2. Psyllium (Plantago ovata) 3,4 g por dose (Metamucil sachê 5,85 g; Plantaben envelope 3,5 g) ........ 1 frasco/caixa
+   Diluir 1 sachê em 240 mL de água, 1 a 2 vezes ao dia.
+
+Uso tópico
+
+{note}{formmenu: name=Pomada; default=Proctyl (policresuleno + cinchocaína); Ultraproct (com corticoide, até 7 dias); Hemovirtus (uso mais prolongado)}{endnote}{if: Pomada contains 'Ultraproct'}3. Fluocortolona + cloridrato de cinchocaína, pomada (Ultraproct) ........ 1 bisnaga com aplicador
+   Aplicar na região anal e no canal anal, com o aplicador, após a higiene, de 12 em 12 horas e após as evacuações, por no máximo 7 dias.{elseif: Pomada contains 'Hemovirtus'}3. Pomada Hemovirtus ........ 1 bisnaga com aplicador
+   Aplicar na região anal, após a higiene, de 12 em 12 horas e após as evacuações, por até 14 dias.{else}3. Policresuleno + cloridrato de cinchocaína, pomada (Proctyl) ........ 1 bisnaga com aplicador
+   Aplicar na região anal e no canal anal, com o aplicador, após a higiene, de 12 em 12 horas e após as evacuações, por 7 a 10 dias.{endif}
+
+Orientações:
+- Banho de assento morno 10 a 15 minutos, 2 a 3 vezes ao dia.
+- Higiene com água e sabonete neutro; evitar papel higiênico áspero.
+- Não permanecer no vaso usando o celular; evitar esforço.
+- Procurar emergência se sangramento volumoso, tontura ou dor intensa com nódulo endurecido.`),
+
+    tratamento("/fissura", "Fissura anal — diltiazem 2% tópico (ou nifedipina) + amolecer fezes",
+`Fissura anal. Dor intensa durante e após a evacuação (cortante, por minutos a horas), com pouco sangue vivo. Geralmente na linha média posterior. Aguda: menos de 6 semanas. Tratamento: amolecer as fezes e relaxar o esfíncter com bloqueador de canal de cálcio tópico por 6 a 8 semanas. Fissura crônica, lateral ou múltipla: encaminhar ao coloproctologista (excluir Crohn, IST, neoplasia).`,
+`Uso tópico
+
+{note}{formmenu: name=Pomada; default=Diltiazem 2%; Nifedipina 0,2% + lidocaína 1,5%}{endnote}{if: Pomada contains 'Nifedipina'}1. Nifedipina 0,2% + lidocaína 1,5%, pomada (manipulado) ........ 30 g
+   Aplicar uma pequena quantidade (tamanho de uma ervilha) na borda anal, de 12 em 12 horas, por 8 semanas. Pode causar dor de cabeça leve no início.{else}1. Cloridrato de diltiazem 2%, pomada (manipulado) ........ 30 g
+   Aplicar uma pequena quantidade (tamanho de uma ervilha) na borda anal, de 12 em 12 horas, por 8 semanas.{endif}
+
+2. Lidocaína 2%, gel (Xylocaína gel, genérico) ........ 1 bisnaga
+   Aplicar na região anal 10 minutos antes de evacuar, se dor.
+
+Uso oral
+
+3. Psyllium (Plantago ovata) 3,4 g por dose (Metamucil sachê 5,85 g; Plantaben envelope 3,5 g) ........ 1 frasco/caixa
+   Diluir 1 sachê em 240 mL de água, 1 a 2 vezes ao dia.
+
+4. Macrogol 3350 + eletrólitos (Muvinlax) ........ 1 caixa
+   Diluir 1 sachê em 125 mL de água, 1 vez ao dia, se fezes endurecidas.
+
+Orientações:
+- Banho de assento morno 10 a 15 minutos após cada evacuação.
+- Hidratação de 2 litros/dia e alimentação rica em fibras.
+- Não fazer esforço para evacuar.
+- Retorno em 6 a 8 semanas.`),
+
+    tratamento("/esteatose", "Esteatose hepática (MASLD) — perda de peso 7-10% + silimarina coadjuvante",
+`Doença hepática esteatótica associada à disfunção metabólica (MASLD). Esteatose no ultrassom com pelo menos 1 fator metabólico (sobrepeso, glicemia alterada, hipertensão, triglicérides alto ou HDL baixo). O único tratamento com benefício comprovado é perder 7 a 10% do peso. Estratificar fibrose pelo FIB-4 (/fib4): ≥ 1,3 pede elastografia. Silimarina é coadjuvante, sem efeito comprovado sobre fibrose. Diabético ou obeso: considerar agonista de GLP-1 (semaglutida, tirzepatida) ou pioglitazona com o endocrinologista.`,
+`Uso oral
+
+1. Silimarina 200 mg (Steaton) ........ 90 dias de tratamento
+   Tomar conforme a bula, por 90 dias.
+
+Orientações:
+- Meta de perda de 7 a 10% do peso em 6 a 12 meses, de forma gradual.
+- Atividade física: 150 minutos por semana de caminhada ou exercício, mais musculação 2 vezes por semana.
+- Dieta mediterrânea: reduzir açúcar, refrigerante, suco industrializado, farinha branca e ultraprocessados.
+- Suspender ou reduzir ao máximo o álcool.
+- Café sem açúcar (2 a 3 xícaras/dia) é permitido e pode proteger o fígado.
+- Controlar diabetes, pressão e colesterol.
+- Repetir ultrassonografia de abdome em 90 dias.`),
+
+    tratamento("/anemia.ferro", "Anemia ferropriva leve — ferro oral 90 dias (escolha versão SUS na janela)",
+`Anemia ferropriva leve (ferritina baixa, hemoglobina pouco reduzida). Repor ferro por 90 dias e manter mais 3 meses após normalizar a hemoglobina para recompor o estoque. Investigar sempre a causa: perda menstrual, dieta, má absorção (celíaca, H. pylori, IBP crônico) ou perda digestiva oculta. Homem ou mulher pós-menopausa: EDA e colonoscopia (/anemia.gi).`,
+`Uso oral
+
+{note}{formmenu: name=Ferro; default=Ferro polimaltosado (Noripurum); Sulfato ferroso (SUS, baixo custo)}{endnote}{if: Ferro contains 'Sulfato'}1. Sulfato ferroso 40 mg de ferro elementar (genérico, SUS) ........ 90 comprimidos
+   Tomar 1 comprimido ao dia ou em dias alternados, em jejum, com suco de laranja, por 90 dias.{else}1. Ferro polimaltosado 100 mg de ferro elementar (Noripurum, genérico) ........ 90 comprimidos
+   Tomar 1 comprimido mastigável ao dia, após o almoço, por 90 dias.{endif}
+
+2. Mecobalamina 1.000 mcg, sublingual ........ 30 comprimidos
+   Dissolver 1 comprimido sob a língua, 1 vez ao dia, por 30 dias.
+
+Orientações:
+- Comer carne vermelha, fígado, feijão e folhas verde-escuras, com fruta cítrica na refeição.
+- Evitar leite, café e chá junto com o ferro.
+- Fezes escurecidas são esperadas.
+- Repetir hemograma e ferritina em 90 dias.`),
+
+    // =========================================================================
+    // 02.3. GASTRO · ORIENTAÇÕES AO PACIENTE (colar no fim da receita ou mandar no chat da teleconsulta)
+    // =========================================================================
+    {
+      shortcut: "/fodmap",
+      label: "Dieta low FODMAP — orientação ao paciente (receita ou chat da teleconsulta)",
+      folder: PT,
+      text:
+`DIETA LOW FODMAP (4 a 6 semanas, depois reintroduzir um grupo por semana)
+
+EVITAR:
+- Leite, iogurte comum, sorvete, requeijão, leite condensado
+- Trigo e centeio em grande quantidade (pão francês, macarrão, biscoito)
+- Feijão, grão-de-bico, lentilha, ervilha, soja
+- Cebola, alho, alho-poró, couve-flor, brócolis, repolho, cogumelo, aspargo
+- Maçã, pera, manga, melancia, pêssego, ameixa, frutas secas, mel
+- Adoçantes terminados em "ol" (sorbitol, manitol, xilitol), chicletes e balas diet
+- Refrigerante, sucos industrializados com xarope de frutose
+
+PODE CONSUMIR:
+- Leite e derivados sem lactose, queijos curados (muçarela, parmesão, prato)
+- Arroz, tapioca, cuscuz de milho, batata, mandioca, aveia, quinoa, pão sem glúten
+- Carnes, frango, peixe e ovos
+- Cenoura, abobrinha, abóbora, pepino, tomate, alface, espinafre, berinjela, pimentão
+- Banana (não muito madura), mamão, laranja, tangerina, abacaxi, morango, uva, kiwi, maracujá
+- Azeite com alho (sem os pedaços), cebolinha (parte verde)
+
+DICAS:
+- Comer devagar e mastigar bem.
+- Fazer 3 refeições principais e até 2 lanches, sem beliscar.
+- Beber 2 litros de água por dia.
+- Anotar alimentos e sintomas num diário.
+- O objetivo não é cortar para sempre: é descobrir o que você tolera.`
+    },
+    {
+      shortcut: "/alarme",
+      label: "Sinais de alarme digestivos — quando procurar emergência (paciente)",
+      folder: PT,
+      text:
+`PROCURE ATENDIMENTO DE EMERGÊNCIA SE:
+- Sangue vivo em quantidade ou fezes pretas e com mau cheiro
+- Vômitos persistentes ou com sangue
+- Dor abdominal intensa, contínua ou que piora rápido
+- Barriga muito inchada sem eliminar gases nem fezes
+- Febre alta com diarreia
+- Tontura, desmaio, boca seca e pouca urina (desidratação)
+
+AVISE SEU MÉDICO E ANTECIPE O RETORNO SE:
+- Perda de peso sem explicação
+- Diarreia que acorda você à noite
+- Dificuldade para engolir
+- Mudança recente do hábito intestinal após os 50 anos
+- Anemia em exame de sangue`
     },
 
     // =========================================================================
@@ -638,5 +1641,61 @@ Melhoras e excelente semana!{cursor}`
     }
   ];
 
+  // ---- Atualização automática da biblioteca padrão ----
+  // Ao subir LIBRARY_VERSION, acrescente em LIBRARY_HISTORY as impressões digitais (fingerprint) de todos os
+  // atalhos padrão da versão que está saindo. Um atalho salvo pelo médico só é trocado pela versão nova se for
+  // idêntico a algum padrão antigo — ou seja, se nunca foi editado. Edições pessoais nunca são sobrescritas.
+  const LIBRARY_VERSION = 3;
+  const LIBRARY_HISTORY = new Set(
+    // v2 (até nov/2026)
+    ["6d812a22","f9d80078","fb0a3f67","a112b12b","e320ef5c","550d5995","504191bc","d61ab3a1","c44cc1a7","c464183b","b558bcff","15bd1bbd","e11c3ba9","7ff27384","ff8c3fac","2e31008e","e609bc72","5d5cd122","3754831c","ad71171d","6f4985ee","80b2e302","52633c90","bd9bea6d","791ce4d1","853dbd9a","70457424","cbaf5300","5de9d425","44ae9006","fd2812a0","9606cd9f","32365e3c","8a9f00ba","18209124","0fc998aa","0f3cb0bf","c502fa7d"]
+  );
+
+  function fingerprint(s) {
+    const str = [s.shortcut, s.label, s.folder, s.text].join("");
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h.toString(16).padStart(8, "0");
+  }
+
+  // Recebe a lista salva e o mapa de excluídos; devolve a lista atualizada e um resumo do que mudou.
+  // addMissing=false só revisa os padrões antigos (usado após cada sincronização, para que um computador que ainda
+  // tenha a versão antiga na nuvem não traga o texto velho de volta).
+  function upgradeLibrary(list, deleted = {}, { addMissing = true, now = Date.now() } = {}) {
+    const snippets = (list ?? []).slice();
+    const result = { snippets, added: [], updated: [], kept: [] };
+    for (const st of MEDICAL_STARTERS) {
+      const idx = snippets.findIndex((x) => x && x.shortcut === st.shortcut);
+      if (idx < 0) {
+        if (!addMissing) continue;
+        if (deleted[`sc:${st.shortcut.toLowerCase()}`]) continue; // o médico excluiu: não traz de volta
+        snippets.push({
+          id: `starter_${st.shortcut.replace(/[^a-z0-9]/gi, "")}`,
+          ...st,
+          fav: false,
+          created: 2000 + LIBRARY_VERSION,
+          edited: 2000 + LIBRARY_VERSION,
+        });
+        result.added.push(st.shortcut);
+        continue;
+      }
+      const cur = snippets[idx];
+      if (fingerprint(cur) === fingerprint(st)) continue;
+      const untouched = !cur.rich && (LIBRARY_HISTORY.has(fingerprint(cur)) || (cur.edited ?? 0) < 1e9);
+      if (untouched) {
+        // Carimbo atual para que a versão nova vença a antiga na sincronização entre computadores
+        snippets[idx] = { ...cur, label: st.label, folder: st.folder, text: st.text, edited: now };
+        result.updated.push(st.shortcut);
+      } else {
+        result.kept.push(st.shortcut);
+      }
+    }
+    return result;
+  }
+
   root.MEDICAL_STARTERS = MEDICAL_STARTERS;
+  root.ARCANJO_LIBRARY = { version: LIBRARY_VERSION, fingerprint, upgrade: upgradeLibrary };
 })(typeof globalThis !== "undefined" ? globalThis : this);
