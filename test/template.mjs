@@ -142,6 +142,25 @@ check("atualização não traz de volta atalho excluído (/fodmap)", !!after("/f
 check("atualização adiciona os novos (ex.: /sibo.ex, /hp.quad)", !!after("/sibo.ex") && !!after("/hp.quad"), true);
 check("atualização mantém o id original", after("/drge").id, edited.find((s) => s.shortcut === "/drge").id);
 check("atualização é idempotente", LIB.upgrade(up.snippets, {}, { now: 1800000000001 }).updated.length, 0);
+check("atualização move /quedas e /delirium para Orientações de Geriatria", [after("/quedas").folder, after("/delirium").folder], ["03.3. Geriatria · Orientações ao Paciente e Cuidador", "03.3. Geriatria · Orientações ao Paciente e Cuidador"]);
+
+// 7. Geriatria (mesma organização da gastro, em pastas próprias)
+const inFolder = (re) => STARTERS.filter((s) => re.test(s.folder));
+check("geriatria tem escalas, exames, tratamentos e orientações próprios", [inFolder(/^03\. /).length >= 8, inFolder(/^03\.1\./).length, inFolder(/^03\.2\./).length >= 8, inFolder(/^03\.3\./).length >= 5], [true, 11, true, true]);
+check("atalhos de geriatria não caem em pastas de gastro e vice-versa", STARTERS.filter((s) => (/^02/.test(s.folder) && /idoso|geri/i.test(s.label)) || (/^03/.test(s.folder) && /gastro/i.test(s.folder))).map((s) => s.shortcut), []);
+const MEEM = "Pontuação MEEM (0 a 30)";
+check("/meem analfabeto com 18 pontos: rastreio positivo", renderStarter("/meem", { [MEEM]: "18" }).includes("rastreio positivo"), true);
+check("/meem 9 a 11 anos com 29 pontos: compatível", renderStarter("/meem", { [MEEM]: "29", Escolaridade: "9 a 11 anos (referência 28)" }).includes("compatível com a escolaridade"), true);
+check("/meem sem pontuação não conclui nada", renderStarter("/meem").includes("preencher a pontuação"), true);
+check("/gds15 com 7 pontos: depressão leve a moderada", renderStarter("/gds15", { "Pontuação GDS-15 (0 a 15)": "7" }).includes("leve a moderada"), true);
+check("/katz conta atividades independentes", renderStarter("/katz", { Banho: "Dependente", Continência: "Dependente" }).includes("independente em 4 de 6 atividades — dependência parcial"), true);
+check("/sarcf soma e sugere sarcopenia com ≥ 4", renderStarter("/sarcf", { "Força (0 nenhuma, 1 alguma, 2 muita ou incapaz)": "2", "Escadas (0 nenhuma, 1 alguma, 2 muita ou incapaz)": "2" }).includes("4 / 10 — sugestivo de sarcopenia"), true);
+check("/man padrão soma 14 (normal)", renderStarter("/man").includes("14 / 14 — estado nutricional normal"), true);
+check("/cam positivo com 1 + 2 + 4", renderStarter("/cam", { "Critério 1 (início agudo e flutuante)": "Presente", "Critério 2 (desatenção)": "Presente", "Critério 4 (nível de consciência alterado)": "Presente" }).includes("CAM POSITIVO"), true);
+check("/cam negativo sem desatenção", renderStarter("/cam", { "Critério 1 (início agudo e flutuante)": "Presente", "Critério 4 (nível de consciência alterado)": "Presente" }).includes("CAM negativo"), true);
+check("/vitd ataque + manutenção por padrão", renderStarter("/vitd").includes("50.000 UI") && renderStarter("/vitd").includes("7.000 UI"), true);
+check("/demencia com memantina traz titulação", renderStarter("/demencia", { Medicamento: "Memantina" }).includes("Semana 1: 1/2 comprimido"), true);
+check("/desmame.bzd usa o remédio informado", renderStarter("/desmame.bzd", { "Benzodiazepínico em uso": "Alprazolam 1 mg" }).startsWith("DESMAME DE Alprazolam 1 mg"), true);
 
 console.log(failed ? `\n✘ ${failed} teste(s) falharam` : `\n✔ Todos os ${n} testes passaram com sucesso!`);
 process.exit(failed ? 1 : 0);

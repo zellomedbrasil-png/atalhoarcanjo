@@ -8,20 +8,27 @@
   const EX = "02.1. Gastro · Pedidos de Exames";
   const RX = "02.2. Gastro · Tratamentos";
   const PT = "02.3. Gastro · Orientações ao Paciente";
+  const GAV = "03. Geriatria";
+  const GEX = "03.1. Geriatria · Pedidos de Exames";
+  const GRX = "03.2. Geriatria · Tratamentos";
+  const GPT = "03.3. Geriatria · Orientações ao Paciente e Cuidador";
 
   // Pedido de exames: texto puro, entra na hora (sem janela) — ideal para alto fluxo.
-  const exame = (shortcut, label, text) => ({ shortcut, label, folder: EX, text });
+  const exame = (shortcut, label, text, folder = EX) => ({ shortcut, label, folder, text });
+  const exameGer = (shortcut, label, text) => exame(shortcut, label, text, GEX);
 
   // Tratamento: abre uma janela rápida (Enter insere). O resumo clínico só entra no texto se for marcado,
   // assim a receita sai limpa e o prontuário/teleconsulta pode levar o resumo quando quiser.
-  const tratamento = (shortcut, label, resumo, prescricao) => ({
+  const tratamento = (shortcut, label, resumo, prescricao, folder = RX) => ({
     shortcut,
     label,
-    folder: RX,
+    folder,
     text: `{formtoggle: name=Incluir resumo clínico (prontuário); default=no}RESUMO: ${resumo}
 
 {endformtoggle}${prescricao}`,
   });
+
+  const tratamentoGer = (shortcut, label, resumo, prescricao) => tratamento(shortcut, label, resumo, prescricao, GRX);
 
   const MEDICAL_STARTERS = [
     // =========================================================================
@@ -1451,7 +1458,7 @@ AVISE SEU MÉDICO E ANTECIPE O RETORNO SE:
     {
       shortcut: "/quedas",
       label: "Plano de Prevenção de Quedas e Adaptação Domiciliar para Idosos",
-      folder: "03. Geriatria",
+      folder: GPT,
       text:
 `ORIENTAÇÕES DE PREVENÇÃO DE QUEDAS E SEGURANÇA DOMICILIAR
 
@@ -1471,7 +1478,7 @@ AVISE SEU MÉDICO E ANTECIPE O RETORNO SE:
     {
       shortcut: "/delirium",
       label: "Manejo Não-Farmacológico de Delirium e Higiene do Sono no Idoso",
-      folder: "03. Geriatria",
+      folder: GPT,
       text:
 `ORIENTAÇÕES — HIGIENE DO SONO E PREVENÇÃO DE CONFUSÃO MENTAL (DELIRIUM) NO IDOSO:
 
@@ -1499,6 +1506,526 @@ AVISE SEU MÉDICO E ANTECIPE O RETORNO SE:
 • Esquema de desmame / substituição orientado:
 {formparagraph: name=Esquema de Desmame; default=Redução gradual de 25% a 50% da dose a cada 2 semanas, com monitoramento clínico de sintomas de rebote.}
 • Paciente e familiares orientados quanto ao cronograma e sinais de retorno.{cursor}`
+    },
+
+    // ---- 03. Geriatria · Escalas de avaliação (pontuação e interpretação automáticas) ----
+    {
+      shortcut: "/meem",
+      label: "MEEM — Miniexame do Estado Mental com referência por escolaridade (Brucki 2003)",
+      folder: GAV,
+      text:
+`MINIEXAME DO ESTADO MENTAL (MEEM): {formtext: name=Pontuação MEEM (0 a 30); default=} / 30 pontos
+Escolaridade: {formmenu: name=Escolaridade; default=Analfabeto (referência 20); 1 a 4 anos (referência 25); 5 a 8 anos (referência 26,5); 9 a 11 anos (referência 28); Mais de 11 anos (referência 29)}
+Interpretação: {if: Pontuação MEEM (0 a 30) = ''}preencher a pontuação.{elseif: (Escolaridade contains 'Analfabeto' and Pontuação MEEM (0 a 30) < 20) or (Escolaridade contains '1 a 4' and Pontuação MEEM (0 a 30) < 25) or (Escolaridade contains '5 a 8' and Pontuação MEEM (0 a 30) < 26.5) or (Escolaridade contains '9 a 11' and Pontuação MEEM (0 a 30) < 28) or (Escolaridade contains 'Mais de 11' and Pontuação MEEM (0 a 30) < 29)}abaixo da mediana esperada para a escolaridade — rastreio positivo; prosseguir investigação de declínio cognitivo (/demencia.ex).{else}compatível com a escolaridade.{endif}{cursor}`
+    },
+    {
+      shortcut: "/gds15",
+      label: "GDS-15 — Escala de Depressão Geriátrica (pontuação e interpretação)",
+      folder: GAV,
+      text:
+`ESCALA DE DEPRESSÃO GERIÁTRICA (GDS-15): {formtext: name=Pontuação GDS-15 (0 a 15); default=} / 15 pontos
+Interpretação: {if: Pontuação GDS-15 (0 a 15) = ''}preencher a pontuação.{elseif: Pontuação GDS-15 (0 a 15) >= 11}sugestivo de depressão grave (11 a 15).{elseif: Pontuação GDS-15 (0 a 15) >= 6}sugestivo de depressão leve a moderada (6 a 10).{else}sem sintomas depressivos significativos (0 a 5).{endif}{cursor}`
+    },
+    {
+      shortcut: "/katz",
+      label: "Índice de Katz — atividades básicas de vida diária (contagem automática)",
+      folder: GAV,
+      text:
+`ATIVIDADES BÁSICAS DE VIDA DIÁRIA (ÍNDICE DE KATZ):
+• Banho: {formmenu: name=Banho; default=Independente; Dependente}
+• Vestir-se: {formmenu: name=Vestir-se; default=Independente; Dependente}
+• Uso do banheiro: {formmenu: name=Uso do banheiro; default=Independente; Dependente}
+• Transferência: {formmenu: name=Transferência; default=Independente; Dependente}
+• Continência: {formmenu: name=Continência; default=Independente; Dependente}
+• Alimentação: {formmenu: name=Alimentação; default=Independente; Dependente}
+Resultado: independente em {=(Banho = 'Independente' ? 1 : 0) + (Vestir-se = 'Independente' ? 1 : 0) + (Uso do banheiro = 'Independente' ? 1 : 0) + (Transferência = 'Independente' ? 1 : 0) + (Continência = 'Independente' ? 1 : 0) + (Alimentação = 'Independente' ? 1 : 0)} de 6 atividades — {if: (Banho = 'Independente' ? 1 : 0) + (Vestir-se = 'Independente' ? 1 : 0) + (Uso do banheiro = 'Independente' ? 1 : 0) + (Transferência = 'Independente' ? 1 : 0) + (Continência = 'Independente' ? 1 : 0) + (Alimentação = 'Independente' ? 1 : 0) = 6}independente para ABVD.{elseif: (Banho = 'Independente' ? 1 : 0) + (Vestir-se = 'Independente' ? 1 : 0) + (Uso do banheiro = 'Independente' ? 1 : 0) + (Transferência = 'Independente' ? 1 : 0) + (Continência = 'Independente' ? 1 : 0) + (Alimentação = 'Independente' ? 1 : 0) >= 3}dependência parcial.{else}dependência importante.{endif}{cursor}`
+    },
+    {
+      shortcut: "/cfs",
+      label: "Escala Clínica de Fragilidade (CFS 1 a 9)",
+      folder: GAV,
+      text:
+`ESCALA CLÍNICA DE FRAGILIDADE (CFS): {formmenu: name=CFS; default=1 — Muito em forma; 2 — Em forma (sem doença ativa, menos em forma que o nível 1); 3 — Controlando bem (doenças controladas, não ativo além da caminhada); 4 — Vivendo com fragilidade muito leve (lentificado, sintomas limitam atividades); 5 — Fragilidade leve (dependência em AIVD); 6 — Fragilidade moderada (ajuda em todas as atividades externas e no banho); 7 — Fragilidade grave (dependente para cuidados pessoais, estável); 8 — Fragilidade muito grave (totalmente dependente, fim de vida próximo); 9 — Doente terminal (expectativa de vida < 6 meses)}{cursor}`
+    },
+    {
+      shortcut: "/sarcf",
+      label: "SARC-F — rastreio de sarcopenia (≥ 4 sugere sarcopenia)",
+      folder: GAV,
+      text:
+`RASTREIO DE SARCOPENIA (SARC-F):
+• Força — dificuldade para levantar 4,5 kg: {formmenu: name=Força (0 nenhuma, 1 alguma, 2 muita ou incapaz); default=0; 1; 2}
+• Ajuda para caminhar pelo cômodo: {formmenu: name=Caminhar (0 nenhuma, 1 alguma, 2 muita ou incapaz); default=0; 1; 2}
+• Levantar da cadeira ou cama: {formmenu: name=Levantar (0 nenhuma, 1 alguma, 2 muita ou incapaz sem ajuda); default=0; 1; 2}
+• Subir 10 degraus: {formmenu: name=Escadas (0 nenhuma, 1 alguma, 2 muita ou incapaz); default=0; 1; 2}
+• Quedas no último ano: {formmenu: name=Quedas (0 nenhuma, 1 de uma a três, 2 quatro ou mais); default=0; 1; 2}
+Pontuação: {=Força (0 nenhuma, 1 alguma, 2 muita ou incapaz) + Caminhar (0 nenhuma, 1 alguma, 2 muita ou incapaz) + Levantar (0 nenhuma, 1 alguma, 2 muita ou incapaz sem ajuda) + Escadas (0 nenhuma, 1 alguma, 2 muita ou incapaz) + Quedas (0 nenhuma, 1 de uma a três, 2 quatro ou mais)} / 10 — {if: Força (0 nenhuma, 1 alguma, 2 muita ou incapaz) + Caminhar (0 nenhuma, 1 alguma, 2 muita ou incapaz) + Levantar (0 nenhuma, 1 alguma, 2 muita ou incapaz sem ajuda) + Escadas (0 nenhuma, 1 alguma, 2 muita ou incapaz) + Quedas (0 nenhuma, 1 de uma a três, 2 quatro ou mais) >= 4}sugestivo de sarcopenia: confirmar com força de preensão palmar e teste de sentar e levantar 5 vezes; ver /sarcopenia.ex.{else}rastreio negativo.{endif}{cursor}`
+    },
+    {
+      shortcut: "/man",
+      label: "MAN-SF — Miniavaliação Nutricional reduzida (12 a 14 normal, 8 a 11 risco, 0 a 7 desnutrição)",
+      folder: GAV,
+      text:
+`MINIAVALIAÇÃO NUTRICIONAL REDUZIDA (MAN-SF):
+• A. Redução da ingestão nos últimos 3 meses: {formmenu: name=A Ingestão (0 grave, 1 moderada, 2 sem redução); default=2; 1; 0}
+• B. Perda de peso nos últimos 3 meses: {formmenu: name=B Perda de peso (0 mais de 3 kg, 1 não sabe, 2 entre 1 e 3 kg, 3 sem perda); default=3; 2; 1; 0}
+• C. Mobilidade: {formmenu: name=C Mobilidade (0 restrito ao leito ou cadeira, 1 deambula em casa, 2 sai de casa); default=2; 1; 0}
+• D. Estresse psicológico ou doença aguda nos últimos 3 meses: {formmenu: name=D Estresse agudo (0 sim, 2 não); default=2; 0}
+• E. Problemas neuropsicológicos: {formmenu: name=E Neuropsicológico (0 demência ou depressão grave, 1 demência leve, 2 sem problemas); default=2; 1; 0}
+• F. IMC: {formmenu: name=F IMC (0 menor que 19, 1 de 19 a 21, 2 de 21 a 23, 3 maior ou igual a 23); default=3; 2; 1; 0}
+Pontuação: {=A Ingestão (0 grave, 1 moderada, 2 sem redução) + B Perda de peso (0 mais de 3 kg, 1 não sabe, 2 entre 1 e 3 kg, 3 sem perda) + C Mobilidade (0 restrito ao leito ou cadeira, 1 deambula em casa, 2 sai de casa) + D Estresse agudo (0 sim, 2 não) + E Neuropsicológico (0 demência ou depressão grave, 1 demência leve, 2 sem problemas) + F IMC (0 menor que 19, 1 de 19 a 21, 2 de 21 a 23, 3 maior ou igual a 23)} / 14 — {if: A Ingestão (0 grave, 1 moderada, 2 sem redução) + B Perda de peso (0 mais de 3 kg, 1 não sabe, 2 entre 1 e 3 kg, 3 sem perda) + C Mobilidade (0 restrito ao leito ou cadeira, 1 deambula em casa, 2 sai de casa) + D Estresse agudo (0 sim, 2 não) + E Neuropsicológico (0 demência ou depressão grave, 1 demência leve, 2 sem problemas) + F IMC (0 menor que 19, 1 de 19 a 21, 2 de 21 a 23, 3 maior ou igual a 23) >= 12}estado nutricional normal.{elseif: A Ingestão (0 grave, 1 moderada, 2 sem redução) + B Perda de peso (0 mais de 3 kg, 1 não sabe, 2 entre 1 e 3 kg, 3 sem perda) + C Mobilidade (0 restrito ao leito ou cadeira, 1 deambula em casa, 2 sai de casa) + D Estresse agudo (0 sim, 2 não) + E Neuropsicológico (0 demência ou depressão grave, 1 demência leve, 2 sem problemas) + F IMC (0 menor que 19, 1 de 19 a 21, 2 de 21 a 23, 3 maior ou igual a 23) >= 8}risco de desnutrição.{else}desnutrição.{endif}{cursor}`
+    },
+    {
+      shortcut: "/cam",
+      label: "CAM — Confusion Assessment Method (rastreio de delirium)",
+      folder: GAV,
+      text:
+`CONFUSION ASSESSMENT METHOD (CAM):
+• 1. Início agudo e curso flutuante: {formmenu: name=Critério 1 (início agudo e flutuante); default=Ausente; Presente}
+• 2. Desatenção: {formmenu: name=Critério 2 (desatenção); default=Ausente; Presente}
+• 3. Pensamento desorganizado: {formmenu: name=Critério 3 (pensamento desorganizado); default=Ausente; Presente}
+• 4. Alteração do nível de consciência: {formmenu: name=Critério 4 (nível de consciência alterado); default=Ausente; Presente}
+Resultado: {if: Critério 1 (início agudo e flutuante) = 'Presente' and Critério 2 (desatenção) = 'Presente' and (Critério 3 (pensamento desorganizado) = 'Presente' or Critério 4 (nível de consciência alterado) = 'Presente')}CAM POSITIVO — delirium provável. Buscar causa precipitante (/delirium.ex) e revisar medicações.{else}CAM negativo.{endif}{cursor}`
+    },
+
+    // =========================================================================
+    // 03.1. GERIATRIA · PEDIDOS DE EXAMES (insere na hora, sem janela)
+    // =========================================================================
+    exameGer("/ger.ex", "Avaliação laboratorial periódica do idoso · Z00.0",
+`Solicito:
+
+Hemograma completo
+Glicemia de jejum e hemoglobina glicada
+Colesterol total e frações, triglicerídeos
+Creatinina e ureia
+Sódio, potássio e cálcio
+TGO (AST), TGP (ALT) e gama-GT
+TSH e T4 livre
+Vitamina B12
+Vitamina D (25-OH)
+Ácido fólico
+Albumina
+Urina tipo I (EAS)
+Eletrocardiograma de repouso
+
+Indicação: avaliação clínica periódica do idoso (Z00.0)
+
+Observação: calcular a função renal estimada (/clcr) para ajuste de doses. Rastreios oncológicos conforme idade, sexo e expectativa de vida.`),
+
+    exameGer("/demencia.ex", "Declínio cognitivo — causas reversíveis + neuroimagem · F03 / R41.8",
+`Solicito:
+
+Hemograma completo
+Glicemia de jejum e hemoglobina glicada
+Creatinina e ureia
+Sódio, potássio, cálcio e magnésio
+TGO (AST), TGP (ALT) e gama-GT
+Albumina
+TSH e T4 livre
+Vitamina B12
+Ácido fólico
+Vitamina D (25-OH)
+VDRL
+Anti-HIV 1 e 2 (mediante consentimento do paciente)
+Ressonância magnética de crânio (ou tomografia de crânio, se ressonância indisponível ou contraindicada)
+
+Hipótese diagnóstica: declínio cognitivo a esclarecer (R41.8) / síndrome demencial (F03)
+
+Observação: registrar MEEM (/meem) e funcionalidade (/katz). Rever medicações anticolinérgicas e sedativas. Investigar depressão (/gds15). Declínio rápido, idade de início precoce ou sinais focais: avaliação neurológica.`),
+
+    exameGer("/quedas.ex", "Investigação de quedas e instabilidade · R29.6 / W19",
+`Solicito:
+
+Hemograma completo
+Glicemia de jejum e hemoglobina glicada
+Creatinina e ureia
+Sódio, potássio, cálcio e magnésio
+TSH e T4 livre
+Vitamina B12
+Vitamina D (25-OH)
+Eletrocardiograma de repouso
+Holter de 24 horas (se síncope, palpitação ou queda sem pródromo)
+
+Hipótese diagnóstica: quedas de repetição / instabilidade postural (R29.6)
+
+Observação: medir pressão arterial deitado e em pé (1 e 3 minutos) para hipotensão ortostática. Avaliar marcha (TUG), visão, pés e calçados. Rever medicações que aumentam o risco de quedas (benzodiazepínicos, antipsicóticos, anti-hipertensivos, hipoglicemiantes). Considerar densitometria óssea (/osteoporose.ex).`),
+
+    exameGer("/delirium.ex", "Delirium — busca de causa precipitante · F05.9",
+`Solicito:
+
+Hemograma completo
+PCR (proteína C reativa)
+Glicemia
+Sódio, potássio, cálcio e magnésio
+Creatinina e ureia
+TGO (AST), TGP (ALT) e bilirrubinas
+TSH
+Urina tipo I (EAS) e urocultura
+Gasometria arterial (se dispneia ou rebaixamento)
+Radiografia de tórax
+Eletrocardiograma de repouso
+
+Hipótese diagnóstica: delirium não sobreposto a demência / a esclarecer (F05.9)
+
+Observação: CAM (/cam) positivo exige avaliação no mesmo dia. Buscar retenção urinária, fecaloma, dor, desidratação e medicações novas. Rebaixamento de consciência, sinais focais ou sinais vitais instáveis: emergência.`),
+
+    exameGer("/osteoporose.ex", "Osteoporose — densitometria + investigação de causas secundárias · M81.0",
+`Solicito:
+
+Densitometria óssea de coluna lombar e fêmur proximal
+Cálcio total e fósforo
+Vitamina D (25-OH)
+PTH
+Fosfatase alcalina
+Creatinina
+TSH
+Hemograma completo
+Eletroforese de proteínas séricas (se fratura vertebral ou anemia)
+Radiografia de coluna torácica e lombar em perfil (se perda de altura ≥ 4 cm ou dor dorsal)
+
+Hipótese diagnóstica: osteoporose (M81.0) / risco de fratura
+
+Observação: calcular o FRAX Brasil. Indicação de densitometria: mulher ≥ 65 anos, homem ≥ 70 anos, ou mais jovem com fator de risco ou fratura por fragilidade.`),
+
+    exameGer("/anemia.idoso.ex", "Anemia no idoso — investigação inicial · D64.9",
+`Solicito:
+
+Hemograma completo com reticulócitos
+Ferritina
+Ferro sérico, transferrina e saturação de transferrina
+Vitamina B12
+Ácido fólico
+Creatinina e ureia
+TSH
+PCR (proteína C reativa)
+TGO (AST), TGP (ALT) e bilirrubinas
+LDH
+Eletroforese de proteínas séricas
+
+Hipótese diagnóstica: anemia a esclarecer (D64.9)
+
+Observação: anemia ferropriva no idoso exige investigação digestiva (EDA e colonoscopia), conforme condição clínica e expectativa de vida. Pancitopenia ou gamopatia na eletroforese: avaliação hematológica.`),
+
+    exameGer("/sarcopenia.ex", "Sarcopenia e fragilidade — avaliação complementar · M62.84",
+`Solicito:
+
+Hemograma completo
+Albumina
+Creatinina e ureia
+Glicemia de jejum e hemoglobina glicada
+TSH
+Vitamina D (25-OH)
+Vitamina B12
+PCR (proteína C reativa)
+Testosterona total (homens)
+
+Hipótese diagnóstica: sarcopenia (M62.84) / síndrome da fragilidade
+
+Observação: confirmar com força de preensão palmar (homem < 27 kg, mulher < 16 kg) ou sentar e levantar 5 vezes (> 15 s). Gravidade: velocidade de marcha ≤ 0,8 m/s. Composição corporal por densitometria de corpo inteiro (DXA) se disponível.`),
+
+    exameGer("/perdapeso.ex", "Perda de peso involuntária no idoso · R63.4",
+`Solicito:
+
+Hemograma completo
+PCR (proteína C reativa) e VHS
+Glicemia de jejum e hemoglobina glicada
+Creatinina, ureia, sódio, potássio e cálcio
+TGO (AST), TGP (ALT), gama-GT, fosfatase alcalina e bilirrubinas
+Albumina e proteínas totais
+TSH e T4 livre
+Ferritina e vitamina B12
+Urina tipo I (EAS)
+Pesquisa de sangue oculto nas fezes, método imunoquímico
+Anti-HIV 1 e 2 (mediante consentimento do paciente)
+Radiografia de tórax
+Ultrassonografia de abdome total
+
+Hipótese diagnóstica: perda de peso anormal (R63.4)
+
+Observação: perda ≥ 5% do peso em 6 a 12 meses. Avaliar saúde bucal, deglutição, depressão (/gds15), cognição (/meem), isolamento social e medicações anorexígenas. Registrar MAN (/man).`),
+
+    exameGer("/incontinencia.ex", "Incontinência urinária no idoso · R32 / N39.4",
+`Solicito:
+
+Urina tipo I (EAS)
+Urocultura
+Glicemia de jejum e hemoglobina glicada
+Creatinina e ureia
+Cálcio total
+Vitamina B12
+Ultrassonografia de vias urinárias com medida de resíduo pós-miccional
+PSA total (homens, se indicado)
+
+Hipótese diagnóstica: incontinência urinária (R32)
+
+Observação: diário miccional de 3 dias. Resíduo pós-miccional elevado sugere retenção com transbordamento: rever anticolinérgicos, opioides e obstrução prostática. Excluir fecaloma e delirium.`),
+
+    exameGer("/ortostatica.ex", "Hipotensão ortostática e síncope no idoso · I95.1",
+`Solicito:
+
+Hemograma completo
+Glicemia de jejum e hemoglobina glicada
+Creatinina e ureia
+Sódio e potássio
+Vitamina B12
+TSH
+Eletrocardiograma de repouso
+Holter de 24 horas
+Ecocardiograma transtorácico (se sopro, insuficiência cardíaca ou síncope de esforço)
+
+Hipótese diagnóstica: hipotensão ortostática (I95.1)
+
+Observação: queda ≥ 20 mmHg na sistólica ou ≥ 10 mmHg na diastólica em até 3 minutos de pé. Rever anti-hipertensivos, diuréticos, alfabloqueadores, antidepressivos e antiparkinsonianos. Pesquisar neuropatia autonômica (diabetes, Parkinson).`),
+
+    exameGer("/polifarmacia.ex", "Polifarmácia — segurança laboratorial antes de ajustar doses · Z79.8",
+`Solicito:
+
+Hemograma completo
+Creatinina e ureia
+Sódio, potássio e magnésio
+TGO (AST), TGP (ALT) e gama-GT
+Glicemia de jejum
+TSH
+Níveis séricos de fármacos de faixa terapêutica estreita em uso (digoxina, lítio, fenitoína, ácido valproico), se aplicável
+Eletrocardiograma de repouso (intervalo QT)
+
+Indicação: revisão de polifarmácia e ajuste de doses (Z79.8)
+
+Observação: calcular a função renal estimada (/clcr). Revisar critérios de Beers e STOPP/START (/desprescricao). Atenção a hiponatremia com ISRS e diuréticos e a QT longo com associações.`),
+
+    // =========================================================================
+    // 03.2. GERIATRIA · TRATAMENTOS (janela rápida: Enter insere; resumo clínico opcional)
+    // =========================================================================
+    tratamentoGer("/vitd", "Deficiência de vitamina D — colecalciferol ataque 8 semanas + manutenção",
+`Deficiência de vitamina D no idoso (25-OH abaixo de 20 ng/mL; insuficiência entre 20 e 30). No idoso e em quem tem osteoporose ou quedas, a meta é ≥ 30 ng/mL. Ataque por 8 semanas e depois manutenção. Repetir 25-OH em 3 meses. Cautela com hipercalcemia, sarcoidose e litíase renal.`,
+`Uso oral
+
+{note}{formmenu: name=Esquema; default=Ataque 8 semanas + manutenção (deficiência); Somente manutenção (insuficiência ou prevenção)}{endnote}{if: Esquema contains 'Ataque'}1. Colecalciferol (vitamina D3) 50.000 UI ........ 8 cápsulas
+   Tomar 1 cápsula por semana, após o almoço, por 8 semanas.
+
+2. Colecalciferol (vitamina D3) 7.000 UI ........ 12 cápsulas
+   Após o término do item 1, tomar 1 cápsula por semana, de uso contínuo.{else}1. Colecalciferol (vitamina D3) 7.000 UI ........ 12 cápsulas
+   Tomar 1 cápsula por semana, após o almoço, de uso contínuo.{endif}
+
+Orientações:
+- Tomar junto a uma refeição com alguma gordura, para melhor absorção.
+- Manter cálcio na alimentação (leite e derivados, vegetais verde-escuros).
+- Repetir a dosagem de vitamina D em 3 meses.`),
+
+    tratamentoGer("/b12", "Deficiência de vitamina B12 — reposição oral ou intramuscular",
+`Deficiência de vitamina B12 no idoso: comum por gastrite atrófica, uso crônico de IBP ou metformina. Pode causar anemia macrocítica, neuropatia, alteração de marcha e declínio cognitivo. A reposição oral em dose alta é eficaz mesmo com má absorção; intramuscular se sintomas neurológicos importantes ou falha da via oral. Repetir B12 e hemograma em 2 a 3 meses.`,
+`{note}{formmenu: name=Via; default=Oral (sublingual); Intramuscular}{endnote}{if: Via contains 'Intramuscular'}Uso intramuscular
+
+1. Cianocobalamina 1.000 mcg/mL, solução injetável ........ 10 ampolas
+   Aplicar 1 ampola por via intramuscular em dias alternados por 2 semanas, depois 1 ampola por semana por 4 semanas e, a seguir, 1 ampola por mês.{else}Uso oral
+
+1. Mecobalamina 1.000 mcg, sublingual ........ 60 comprimidos
+   Dissolver 1 comprimido sob a língua, 1 vez ao dia, por 60 dias; depois manter conforme dosagem de controle.{endif}
+
+Orientações:
+- Repetir hemograma e vitamina B12 em 2 a 3 meses.
+- Avisar se formigamento, desequilíbrio ou esquecimento piorarem.`),
+
+    tratamentoGer("/osteoporose", "Osteoporose — bisfosfonato oral + cálcio + vitamina D (escolha na janela)",
+`Osteoporose (T-score ≤ -2,5, fratura por fragilidade ou FRAX de alto risco). Bisfosfonato oral é 1ª linha. Contraindicado se ClCr < 35 mL/min, hipocalcemia ou incapacidade de ficar em pé por 30 minutos. Corrigir vitamina D antes (/vitd). Avaliação odontológica antes de iniciar. Reavaliar com densitometria em 2 anos e considerar pausa após 5 anos de uso se risco baixo. Prevenção de quedas é parte do tratamento (/quedas).`,
+`Uso oral
+
+{note}{formmenu: name=Bisfosfonato; default=Alendronato 70 mg semanal; Risedronato 150 mg mensal}{endnote}{if: Bisfosfonato contains 'Risedronato'}1. Risedronato de sódio 150 mg ........ 3 comprimidos
+   Tomar 1 comprimido 1 vez por mês, sempre no mesmo dia, em jejum, com 1 copo cheio de água. Permanecer sentado ou em pé e sem comer por 30 minutos.{else}1. Alendronato de sódio 70 mg ........ 12 comprimidos
+   Tomar 1 comprimido 1 vez por semana, sempre no mesmo dia, em jejum, com 1 copo cheio de água. Permanecer sentado ou em pé e sem comer por 30 minutos.{endif}
+
+2. Carbonato de cálcio 1.250 mg (500 mg de cálcio elementar) ........ 60 comprimidos
+   Tomar 1 comprimido após o almoço, somente se a alimentação tiver pouco cálcio. Não tomar junto com o item 1.
+
+3. Colecalciferol (vitamina D3) 7.000 UI ........ 12 cápsulas
+   Tomar 1 cápsula por semana, após uma refeição, de uso contínuo.
+
+Orientações:
+- Não deitar após tomar o bisfosfonato; avisar se dor ao engolir ou azia forte.
+- Alimentação com cálcio: leite, iogurte, queijo e vegetais verde-escuros.
+- Exercícios de força e equilíbrio; prevenção de quedas em casa.
+- Avisar o dentista que usa este remédio antes de extrações ou implantes.`),
+
+    tratamentoGer("/demencia", "Demência (Alzheimer) — donepezila ou memantina com titulação (escolha na janela)",
+`Doença de Alzheimer. Inibidor da colinesterase (donepezila) nas fases leve a moderada; memantina na moderada a grave, isolada ou associada. Donepezila: náusea, diarreia, insônia e sonhos vívidos (preferir tomar pela manhã se ocorrerem), bradicardia e síncope — ECG antes se FC < 60 ou distúrbio de condução. Memantina: tontura, cefaleia, confusão; ClCr 5 a 29 mL/min, máximo 10 mg/dia. Reavaliar resposta em 3 a 6 meses (MEEM, funcionalidade, comportamento). Conferir a exigência de receita na farmácia.`,
+`Uso oral
+
+{note}{formmenu: name=Medicamento; default=Donepezila; Memantina}{endnote}{if: Medicamento contains 'Memantina'}1. Cloridrato de memantina 10 mg ........ 60 comprimidos
+   Semana 1: 1/2 comprimido (5 mg) pela manhã. Semana 2: 1/2 comprimido de 12 em 12 horas. Semana 3: 1 comprimido pela manhã e 1/2 à noite. A partir da semana 4: 1 comprimido de 12 em 12 horas, de uso contínuo.{else}1. Cloridrato de donepezila 5 mg ........ 30 comprimidos
+   Tomar 1 comprimido à noite por 4 a 6 semanas. Se bem tolerado, passar para 10 mg à noite, de uso contínuo.{endif}
+
+Orientações:
+- O cuidador deve supervisionar a tomada.
+- Avisar se tontura, desmaio, pulso lento, vômitos ou perda de apetite.
+- Manter atividade física, estímulo cognitivo e convívio social.
+- Retorno em 6 a 8 semanas para avaliar tolerância.`),
+
+    tratamentoGer("/depressao", "Depressão no idoso — sertralina ou escitalopram em dose baixa (escolha na janela)",
+`Depressão no idoso (GDS-15 ≥ 6 com confirmação clínica). ISRS é 1ª linha: começar com metade da dose do adulto e aumentar devagar. Resposta em 4 a 8 semanas; manter por pelo menos 12 meses após remissão. Dosar sódio em 2 a 4 semanas (hiponatremia/SIADH). ISRS aumenta risco de quedas e de sangramento com AAS/anticoagulante. Escitalopram: máximo 10 mg/dia acima de 65 anos (QT). Avaliar risco de suicídio. Receita de controle especial (C1) em 2 vias.`,
+`Uso oral
+
+{note}{formmenu: name=Antidepressivo; default=Sertralina; Escitalopram}{endnote}{if: Antidepressivo contains 'Escitalopram'}1. Oxalato de escitalopram 10 mg ........ 30 comprimidos
+   Tomar 1/2 comprimido (5 mg) pela manhã por 2 semanas; depois 1 comprimido (10 mg) pela manhã.{else}1. Cloridrato de sertralina 50 mg ........ 30 comprimidos
+   Tomar 1/2 comprimido (25 mg) pela manhã por 1 a 2 semanas; depois 1 comprimido (50 mg) pela manhã.{endif}
+
+Orientações:
+- O efeito começa em 2 a 4 semanas; não suspender por conta própria.
+- Pode haver enjoo leve nos primeiros dias.
+- Avisar se confusão, sonolência excessiva, quedas ou piora do humor.
+- Coletar exame de sódio em 2 a 4 semanas.
+- Retorno em 4 semanas.`),
+
+    tratamentoGer("/dor.idoso", "Dor crônica no idoso — paracetamol/dipirona + tópico, sem anti-inflamatório oral",
+`Dor crônica (osteoartrite, lombalgia) no idoso. Paracetamol em horário fixo é a base (máximo 3 g/dia no idoso; 2 g/dia se hepatopatia ou etilismo). Dipirona é alternativa. Evitar anti-inflamatório oral (Beers: sangramento digestivo, piora renal e de insuficiência cardíaca); o tópico é seguro. Evitar relaxantes musculares (anticolinérgicos, sedativos). Associar exercício e fisioterapia.`,
+`Uso oral
+
+{note}{formmenu: name=Analgésico; default=Paracetamol; Dipirona}{endnote}{if: Analgésico contains 'Dipirona'}1. Dipirona 500 mg ........ 40 comprimidos
+   Tomar 1 comprimido de 6 em 6 horas, se dor.{else}1. Paracetamol 500 mg ........ 60 comprimidos
+   Tomar 1 a 2 comprimidos de 8 em 8 horas, se dor. Máximo de 6 comprimidos (3 g) por dia.{endif}
+
+Uso tópico
+
+2. Diclofenaco dietilamônio 11,6 mg/g, gel (Cataflam Emulgel, genérico) ........ 1 bisnaga
+   Aplicar uma fina camada na articulação dolorida, de 8 em 8 horas, por até 14 dias.
+
+Orientações:
+- Não tomar outros remédios para dor ou febre sem orientação (risco de dose dupla de paracetamol).
+- Calor local por 15 minutos e exercícios orientados.
+- Retorno em 4 a 6 semanas.`),
+
+    tratamentoGer("/bexiga", "Bexiga hiperativa / incontinência de urgência — mirabegrona + treino vesical",
+`Incontinência de urgência / bexiga hiperativa no idoso. Primeiro: treino vesical, micção programada, reduzir cafeína e líquidos à noite, tratar constipação. Antimuscarínicos (oxibutinina, tolterodina) são Beers por efeito anticolinérgico (confusão, constipação, retenção): preferir mirabegrona. Mirabegrona pode elevar a pressão arterial: evitar se HAS grave não controlada. Excluir infecção e retenção antes (/incontinencia.ex).`,
+`Uso oral
+
+1. Mirabegrona 25 mg (Myrbetric) ........ 30 comprimidos
+   Tomar 1 comprimido ao dia, de uso contínuo. Reavaliar em 8 semanas; pode subir para 50 mg ao dia.
+
+Orientações:
+- Urinar em horários programados (a cada 2 a 3 horas), mesmo sem vontade.
+- Reduzir café, chá preto, refrigerante e álcool; beber menos líquido 2 horas antes de deitar.
+- Exercícios de fortalecimento do assoalho pélvico.
+- Medir a pressão arterial nas primeiras semanas.
+- Retorno em 8 semanas.`),
+
+    tratamentoGer("/desmame.bzd", "Desmame gradual de benzodiazepínico (redução de 25% a cada 2 semanas)",
+`Desprescrição de benzodiazepínico no idoso (Beers: quedas, fraturas, déficit cognitivo, delirium, acidentes). Redução gradual de cerca de 25% da dose inicial a cada 2 semanas; se houver sintomas de abstinência, alongar cada etapa (especialmente as finais) por mais 2 semanas. Não suspender abruptamente (risco de convulsão). Associar higiene do sono e terapia cognitivo-comportamental para insônia (/sono). Receita de controle especial (B1) se mantido.`,
+`DESMAME DE {formtext: name=Benzodiazepínico em uso; default=Clonazepam 2 mg}
+Dose atual: {formtext: name=Dose atual; default=1 comprimido à noite}
+
+- Semanas 1 e 2: reduzir para 3/4 da dose atual.
+- Semanas 3 e 4: reduzir para 1/2 da dose atual.
+- Semanas 5 e 6: reduzir para 1/4 da dose atual.
+- Semanas 7 e 8: 1/4 da dose em noites alternadas.
+- A partir da semana 9: suspender.
+
+Orientações:
+- Ansiedade, insônia ou irritabilidade leves nas primeiras noites de cada redução são esperadas e passam.
+- Se os sintomas forem fortes, manter a dose da etapa por mais 2 semanas antes de reduzir de novo.
+- Não tomar bebida alcoólica. Não suspender de uma vez.
+- Seguir as orientações de higiene do sono.
+- Retorno em 4 semanas.`),
+
+    tratamentoGer("/sarcopenia", "Sarcopenia — proteína, exercício resistido e vitamina D",
+`Sarcopenia (perda de força e massa muscular; SARC-F ≥ 4 confirmado por preensão palmar ou sentar e levantar). Base do tratamento: exercício resistido progressivo 2 a 3 vezes por semana e proteína de 1,0 a 1,2 g/kg/dia (1,2 a 1,5 g/kg/dia em doença aguda ou desnutrição), distribuída em 25 a 30 g por refeição. Repor vitamina D se deficiente (/vitd). Cautela com proteína se ClCr < 30 mL/min. Avaliar desnutrição (/man).`,
+`{formtoggle: name=Incluir suplemento proteico; default=yes}Uso oral
+
+1. Proteína do soro do leite (whey protein) ........ 1 pote
+   Tomar 1 dose (cerca de 25 g de proteína) por dia, diluída em leite, iogurte ou água, preferencialmente após o exercício ou no café da manhã.
+
+{endformtoggle}Orientações:
+- Proteína em todas as refeições: ovos, carnes, frango, peixe, leite, iogurte, queijo, feijão.
+- Exercícios de força (musculação ou elástico) 2 a 3 vezes por semana, com orientação profissional.
+- Caminhada e exercícios de equilíbrio nos outros dias.
+- Tomar sol 15 minutos por dia, braços e pernas expostos, fora do horário de pico.
+- Retorno em 3 meses para reavaliar força e peso.`),
+
+    // =========================================================================
+    // 03.3. GERIATRIA · ORIENTAÇÕES AO PACIENTE E CUIDADOR
+    // =========================================================================
+    {
+      shortcut: "/sono",
+      label: "Higiene do sono para o idoso (sem remédio para dormir)",
+      folder: GPT,
+      text:
+`HIGIENE DO SONO
+
+- Deitar e levantar sempre no mesmo horário, inclusive nos fins de semana.
+- Usar a cama só para dormir; se não pegar no sono em 20 minutos, levantar, fazer algo calmo com pouca luz e voltar quando tiver sono.
+- Evitar cochilos longos de dia (no máximo 30 minutos, antes das 15 horas).
+- Tomar sol e caminhar pela manhã.
+- Evitar café, chá preto, chimarrão e refrigerante após as 14 horas, e álcool à noite.
+- Jantar leve, pelo menos 2 horas antes de deitar; menos líquido à noite.
+- Quarto escuro, silencioso e com temperatura agradável; sem televisão ou celular na cama.
+- Não usar remédio para dormir por conta própria: muitos aumentam o risco de quedas e confusão.`
+    },
+    {
+      shortcut: "/vacinas.idoso",
+      label: "Calendário de vacinas do idoso (60 anos ou mais)",
+      folder: GPT,
+      text:
+`VACINAS RECOMENDADAS (60 ANOS OU MAIS)
+
+- Gripe (influenza): 1 dose todo ano.
+- Covid-19: conforme calendário vigente do Ministério da Saúde.
+- Pneumonia (pneumocócica conjugada e polissacarídica): conforme esquema orientado pelo médico.
+- Herpes-zóster (cobreiro), vacina recombinante: 2 doses com intervalo de 2 meses.
+- Difteria, tétano e coqueluche (dTpa): reforço a cada 10 anos.
+- Hepatite B: 3 doses, se não vacinado.
+- Vírus sincicial respiratório (VSR): 1 dose, conforme indicação médica.
+
+Leve sua carteira de vacinação no próximo retorno. Algumas vacinas estão disponíveis no SUS e outras apenas na rede privada.`
+    },
+    {
+      shortcut: "/cuidador",
+      label: "Orientações ao cuidador do idoso dependente",
+      folder: GPT,
+      text:
+`ORIENTAÇÕES AO CUIDADOR
+
+- Manter rotina fixa de horários para refeições, remédios, banho e sono.
+- Oferecer água várias vezes ao dia, mesmo sem sede.
+- Dar os remédios conforme a receita, com organizador semanal; não acrescentar remédios sem orientação.
+- Mudar a posição na cama a cada 2 horas se o paciente ficar acamado e observar vermelhidão na pele.
+- Estimular o paciente a fazer sozinho o que ainda consegue (comer, vestir-se, caminhar).
+- Conversar, ler, ouvir música e manter contato com a família.
+- Cuidar também de você: dividir tarefas, descansar e pedir ajuda quando precisar.
+
+Procure atendimento se houver confusão de início súbito, queda, febre, recusa de líquidos ou alimentos, falta de ar ou muita sonolência.`
+    },
+    {
+      shortcut: "/urgencia.idoso",
+      label: "Sinais de alarme no idoso — quando procurar emergência",
+      folder: GPT,
+      text:
+`PROCURE ATENDIMENTO DE EMERGÊNCIA SE:
+- Confusão mental, agitação ou sonolência de início súbito
+- Queda com batida na cabeça, dor forte ou dificuldade para andar depois
+- Fraqueza ou dormência de um lado do corpo, boca torta ou dificuldade para falar
+- Falta de ar, dor no peito ou desmaio
+- Febre, especialmente com confusão ou falta de ar
+- Recusa de líquidos ou alimentos por mais de 1 dia, ou pouca urina
+
+AVISE SEU MÉDICO E ANTECIPE O RETORNO SE:
+- Quedas novas ou medo de cair
+- Perda de peso ou de apetite
+- Esquecimento que piorou
+- Tontura ao levantar
+- Perda de urina que começou recentemente`
+    },
+    {
+      shortcut: "/ortostatica",
+      label: "Hipotensão ortostática — orientações (tontura ao levantar)",
+      folder: GPT,
+      text:
+`TONTURA AO LEVANTAR (HIPOTENSÃO ORTOSTÁTICA)
+
+- Levantar devagar, em 3 tempos: sentar na cama, esperar 1 minuto com as pernas para fora, depois ficar em pé apoiado.
+- Antes de levantar, mexer os pés e cruzar as pernas algumas vezes.
+- Beber de 1,5 a 2 litros de líquidos por dia, se não houver restrição médica.
+- Evitar banhos muito quentes e longos, e ficar parado em pé por muito tempo.
+- Refeições menores e mais vezes ao dia; evitar álcool.
+- Elevar a cabeceira da cama.
+- Não suspender nem mudar remédios de pressão por conta própria: trazer a lista no retorno.
+- Se tontura forte ou desmaio, sentar ou deitar imediatamente e avisar o médico.`
     },
 
     // =========================================================================
@@ -1645,10 +2172,10 @@ Melhoras e excelente semana!{cursor}`
   // Ao subir LIBRARY_VERSION, acrescente em LIBRARY_HISTORY as impressões digitais (fingerprint) de todos os
   // atalhos padrão da versão que está saindo. Um atalho salvo pelo médico só é trocado pela versão nova se for
   // idêntico a algum padrão antigo — ou seja, se nunca foi editado. Edições pessoais nunca são sobrescritas.
-  const LIBRARY_VERSION = 3;
+  const LIBRARY_VERSION = 4;
   const LIBRARY_HISTORY = new Set(
-    // v2 (até nov/2026)
-    ["6d812a22","f9d80078","fb0a3f67","a112b12b","e320ef5c","550d5995","504191bc","d61ab3a1","c44cc1a7","c464183b","b558bcff","15bd1bbd","e11c3ba9","7ff27384","ff8c3fac","2e31008e","e609bc72","5d5cd122","3754831c","ad71171d","6f4985ee","80b2e302","52633c90","bd9bea6d","791ce4d1","853dbd9a","70457424","cbaf5300","5de9d425","44ae9006","fd2812a0","9606cd9f","32365e3c","8a9f00ba","18209124","0fc998aa","0f3cb0bf","c502fa7d"]
+    // v2 (até nov/2026) e v3 (dez/2026)
+    [...["6d812a22","f9d80078","fb0a3f67","a112b12b","e320ef5c","550d5995","504191bc","d61ab3a1","c44cc1a7","c464183b","b558bcff","15bd1bbd","e11c3ba9","7ff27384","ff8c3fac","2e31008e","e609bc72","5d5cd122","3754831c","ad71171d","6f4985ee","80b2e302","52633c90","bd9bea6d","791ce4d1","853dbd9a","70457424","cbaf5300","5de9d425","44ae9006","fd2812a0","9606cd9f","32365e3c","8a9f00ba","18209124","0fc998aa","0f3cb0bf","c502fa7d"], ...["6d812a22", "f9d80078", "fb0a3f67", "a112b12b", "e320ef5c", "550d5995", "504191bc", "d61ab3a1", "c44cc1a7", "c464183b", "b558bcff", "15bd1bbd", "e11c3ba9", "7ff27384", "ff8c3fac", "bc2ada3c", "1abaa073", "4b7e39ea", "3754831c", "ad71171d", "0720dac9", "306e9c97", "52633c90", "bd9bea6d", "cbd86e9c", "bb883fe6", "87372606", "acad6114", "4f93e135", "0c6e9abf", "1112dd90", "1ea13913", "2a86a28a", "3a9e0e61", "1fe59a9f", "594d32bd", "95298569", "3b9bc215", "a3defb09", "f9cc9b10", "b5a88d8a", "3a2c12c9", "444077f9", "775ca213", "acbc0c81", "8dfac216", "97e06efa", "8f2884ce", "1618cb31", "6aeec46c", "a7754c6e", "e82e68cb", "be52fcfa", "9db94d06", "a09c9c6e", "2b7dd7bb", "152065b3", "1fb447f0", "71a445f1", "4ecb2235", "93b8af2e", "9f89148a", "b071efc5", "c387e626", "0c35f6dc", "139801f9", "5e51fdaa", "c5709b6a", "18dacaaf", "26887426", "009480dd", "218d94b7", "91ef959c", "f727cb14", "afe87649", "29bb5581", "6ade050c", "c0d92728", "791ce4d1", "853dbd9a", "70457424", "cbaf5300", "5de9d425", "44ae9006", "fd2812a0", "9606cd9f", "32365e3c", "8a9f00ba", "18209124", "0fc998aa", "0f3cb0bf", "c502fa7d"]]
   );
 
   function fingerprint(s) {

@@ -19,13 +19,16 @@ Aplicativo e extensão de navegador inspirado no [Typefill](https://github.com/l
 2. **Prancheta de Consulta Rápida (Modo Standalone / Web App)**:
    - Na própria página do aplicativo (`options.html`), você conta com uma **Prancheta de Consulta Rápida** com botões de 1 clique para disparar `/soap`, `/ef`, `/gastro`, `/drge`, `/hpylori`, `/sii`, `/fib4`, `/prep-colono`, `/aga`, `/clcr`, `/receita` e `/atestado`, copiar tudo com 1 clique ou imprimir/gerar PDF.
 
-3. **Biblioteca Médica Completa Pré-Carregada (92 atalhos)**:
+3. **Biblioteca Médica Completa Pré-Carregada (124 atalhos)**:
    - **01. Clínica Médica & Alto Fluxo**: `/soap`, `/consulta`, `/ef`, `/retorno`, `/checkup`
    - **02. Gastroenterologia & Hepatologia**: `/gastro`, `/fib4`, `/meld`, `/laudo-eda`, `/exames-gastro`
    - **02.1. Gastro · Pedidos de Exames (30)**: um pedido por condição, entra na hora — `/sibo.ex`, `/imo.ex`, `/siid.ex`, `/siic.ex`, `/siim.ex`, `/constip.ex`, `/diarreia.ex`, `/dab.ex`, `/estufa.ex`, `/lactose.ex`, `/dispepsia.ex`, `/hp.ex`, `/hp.sorologia`, `/hp.cura`, `/eda.ex`, `/colono.ex`, `/rastreio.ccr`, `/drge.ex`, `/disfagia.ex`, `/figado.ex`, `/esteatose.ex`, `/hepatites.ex`, `/cirrose.ex`, `/vesicula.ex`, `/pancreas.ex`, `/celiaca.ex`, `/dii.ex`, `/anemia.gi`, `/proctologia.ex`, `/parasitose.ex`
    - **02.2. Gastro · Tratamentos (25)**: receita pronta com janela rápida (Enter insere; resumo clínico opcional) — `/sibo`, `/sibo.alt`, `/imo`, `/siid`, `/siid.2`, `/siic`, `/siic.2`, `/siim`, `/constip`, `/dab`, `/estufa`, `/lactose`, `/dispepsia`, `/drge`, `/hp.quad`, `/hp.tripla`, `/hp.pal`, `/hpylori` (menu), `/sii` (menu), `/gea`, `/parasitose`, `/hemorroida`, `/fissura`, `/esteatose`, `/anemia.ferro`
    - **02.3. Gastro · Orientações ao Paciente**: `/fodmap`, `/alarme`, `/prep-eda`, `/prep-colono`
-   - **03. Geriatria**: `/aga`, `/clcr`, `/quedas`, `/delirium`, `/desprescricao`
+   - **03. Geriatria (avaliação e escalas)**: `/aga`, `/clcr`, `/desprescricao` e escalas com pontuação automática — `/meem` (por escolaridade), `/gds15`, `/katz`, `/cfs`, `/sarcf`, `/man`, `/cam`
+   - **03.1. Geriatria · Pedidos de Exames (11)**: `/ger.ex`, `/demencia.ex`, `/quedas.ex`, `/delirium.ex`, `/osteoporose.ex`, `/anemia.idoso.ex`, `/sarcopenia.ex`, `/perdapeso.ex`, `/incontinencia.ex`, `/ortostatica.ex`, `/polifarmacia.ex`
+   - **03.2. Geriatria · Tratamentos (9)**: `/vitd`, `/b12`, `/osteoporose`, `/demencia`, `/depressao`, `/dor.idoso`, `/bexiga`, `/desmame.bzd`, `/sarcopenia`
+   - **03.3. Geriatria · Orientações ao Paciente e Cuidador**: `/quedas`, `/delirium`, `/sono`, `/vacinas.idoso`, `/cuidador`, `/urgencia.idoso`, `/ortostatica`
    - **04. Prescrições, Atestados & Documentos**: `/receita`, `/atestado`, `/relatorio`, `/encaminhamento`, `/assinatura`
    - **05. Comunicação & Uso Geral**: `/msg-exames`, `/msg-retorno`, `/preencher-form`, `/hoje`
 
