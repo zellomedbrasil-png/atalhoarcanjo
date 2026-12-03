@@ -35,6 +35,8 @@
   let snippets = [];
   let longest = 0;
   let ambiguous = new Set();
+  // Caracteres que, colados antes do código, indicam que ele está no meio de uma palavra, endereço ou data
+  const WORD_CHAR = /[\p{L}\p{N}_\/.:@#&=?%+\\-]/u;
   // Códigos da biblioteca padrão (gerados no build em prefix-guard.js; no site vêm de medical-starters.js)
   const PREFIX_GUARD = globalThis.ARCANJO_PREFIX_GUARD ?? (globalThis.MEDICAL_STARTERS ?? []).map((s) => s.shortcut);
   let enabled = true;
@@ -62,7 +64,7 @@
         return known.some((b) => b.length > sc.length && b.startsWith(sc));
       })
       .map((s) => s.shortcut));
-    longest = snippets.reduce((n, s) => Math.max(n, s.shortcut.length), 0) + 1;
+    longest = snippets.reduce((n, s) => Math.max(n, s.shortcut.length), 0) + 2; // + espaço + caractere anterior
     settingsCache = settings;
     patientCache = patientContext ?? {};
     enabled = settings.enabled !== false && !(settings.blockedSites ?? []).some((h) => hostMatches(h));
@@ -146,12 +148,15 @@
   function match(raw) {
     if (!raw) return null;
     const before = raw.replace(/ /g, " ");
+    const spaceOnly = settingsCache.spaceOnly !== false;
     for (const s of snippets) {
-      if (ambiguous.has(s.shortcut)) {
-        if (before.endsWith(s.shortcut + " ")) return { s, typed: s.shortcut + " " };
-        continue;
-      }
-      if (before.endsWith(s.shortcut)) return { s, typed: s.shortcut };
+      const needSpace = spaceOnly || ambiguous.has(s.shortcut);
+      const typed = needSpace ? s.shortcut + " " : s.shortcut;
+      if (!before.endsWith(typed)) continue;
+      // Só dispara no início de uma palavra: "texto/ef" ou "site.com/dr" não expandem
+      const prev = before.slice(0, before.length - typed.length).slice(-1);
+      if (prev && WORD_CHAR.test(prev)) continue;
+      return { s, typed };
     }
     return null;
   }

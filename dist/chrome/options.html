@@ -307,7 +307,7 @@
             <div class="sig-grid">
               <div class="sig-form">
                 <label class="field"><span>Nome completo</span><input id="sigNome" type="text" autocomplete="off" placeholder="Dr(a). Nome Sobrenome"></label>
-                <label class="field"><span>Especialidades</span><input id="sigEsp" type="text" autocomplete="off" placeholder="Clínica Médica · Gastroenterologia · Geriatria"></label>
+                <label class="field"><span>Especialidades (só aparecem com RQE)</span><input id="sigEsp" type="text" autocomplete="off" placeholder="Clínica Médica · Gastroenterologia · Geriatria"><small class="muted small">Sem RQE, a assinatura sai como "Médico" (Resolução CFM 2.336/2023).</small></label>
                 <div class="two">
                   <label class="field"><span>CRM / UF</span><input id="sigCrm" type="text" autocomplete="off" placeholder="000000/UF"></label>
                   <label class="field"><span>RQE</span><input id="sigRqe" type="text" autocomplete="off" placeholder="00000"></label>
@@ -325,6 +325,7 @@
           <div class="card cfg-card">
             <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-zap"/></svg><h2>Expansão de atalhos</h2></div></div>
             <label class="switch row"><input id="enabled" type="checkbox" checked><span>Expandir atalhos automaticamente ao digitar</span></label>
+            <label class="switch row"><input id="spaceOnly" type="checkbox" checked><span>Expandir só depois do espaço (o atalho não dispara no meio da digitação)</span></label>
             <label class="switch row"><input id="patientEverywhere" type="checkbox"><span>Usar os Dados do paciente também em prontuários e sites</span></label>
             <label class="field"><span>Não expandir nestes sites</span><input id="blocked" type="text" placeholder="banco.com.br, outro.org" spellcheck="false"></label>
           </div>

@@ -828,16 +828,16 @@ AVISE SEU MÉDICO E ANTECIPE O RETORNO SE:
 • Endoscopias / Exames Prévios: {formtext: name=Exames Prévios; default=Não trouxe exames endoscópicos recentes}{cursor}`
     },
     tratamento("/drge", "DRGE — IBP 60 dias + procinético + antiácido (escolha IBP e procinético na janela)",
-`Doença do refluxo gastroesofágico (DRGE). Pirose e regurgitação ≥ 2 vezes por semana, ou esofagite na EDA. Sintomas típicos sem alarme permitem tratamento empírico com IBP por 8 semanas. EDA se idade ≥ 40 anos, alarme (disfagia, perda de peso, anemia, vômitos, sangramento) ou falha do IBP. Refratária: manometria e impedanciopHmetria (/drge.ex). Após controle, reduzir para a menor dose eficaz ou uso sob demanda. Domperidona alarga o QT: evitar em cardiopata ou com claritromicina.`,
+`Doença do refluxo gastroesofágico (DRGE). Pirose e regurgitação ≥ 2 vezes por semana, ou esofagite na EDA. Sintomas típicos sem alarme permitem tratamento empírico com IBP por 8 semanas. EDA se idade ≥ 40 anos, alarme (disfagia, perda de peso, anemia, vômitos, sangramento) ou falha do IBP. Refratária: manometria e impedanciopHmetria (/drge.ex). Após controle, reduzir para a menor dose eficaz ou uso sob demanda. Procinético padrão: bromoprida (risco extrapiramidal: evitar no idoso frágil e na doença de Parkinson). Domperidona alarga o QT: no máximo 7 dias (EMA) e evitar em cardiopata ou com claritromicina.`,
 `Uso oral
 
 {note}{formmenu: name=IBP; default=Dexlansoprazol 30 mg (Dexilant); Pantoprazol 40 mg (econômico)}{endnote}{if: IBP contains 'Pantoprazol'}1. Pantoprazol 40 mg (Pantozol, genérico) ........ 60 comprimidos
    Tomar 1 comprimido 30 minutos antes do café da manhã, por 60 dias.{else}1. Dexlansoprazol 30 mg (Dexilant) ........ 2 caixas com 30 cápsulas
    Tomar 1 cápsula pela manhã, em jejum, por 60 dias.{endif}
 
-{note}{formmenu: name=Procinético; default=Domperidona 10 mg; Bromoprida 10 mg}{endnote}{if: Procinético contains 'Bromoprida'}2. Bromoprida 10 mg (Digesan, genérico) ........ 30 cápsulas
-   Tomar 1 cápsula 15 minutos antes do jantar, por 30 dias.{else}2. Domperidona 10 mg (Motilium, genérico) ........ 30 comprimidos
-   Tomar 1 comprimido 15 minutos antes do jantar, por 30 dias.{endif}
+{note}{formmenu: name=Procinético; default=Bromoprida 10 mg; Domperidona 10 mg (máximo 7 dias)}{endnote}{if: Procinético contains 'Bromoprida'}2. Bromoprida 10 mg (Digesan, genérico) ........ 30 cápsulas
+   Tomar 1 cápsula 15 minutos antes do jantar, por 30 dias.{else}2. Domperidona 10 mg (Motilium, genérico) ........ 1 caixa
+   Tomar 1 comprimido 15 minutos antes do jantar, por no máximo 7 dias.{endif}
 
 3. Hidróxido de alumínio + hidróxido de magnésio + simeticona, suspensão (Mylanta Plus, Simeco Plus) ........ 1 frasco
    Tomar 10 mL após as refeições e ao deitar, se azia.
@@ -1337,7 +1337,7 @@ Elastografia hepática transitória (FibroScan), se FIB-4 ≥ 1,3
 
 Hipótese diagnóstica: doença hepática esteatótica associada à disfunção metabólica, MASLD (K76.0)
 
-Observação: repetir ultrassonografia em 90 dias após início do tratamento. Avaliar consumo de álcool.`),
+Observação: seguimento por enzimas hepáticas, perfil metabólico e FIB-4 a cada 6 a 12 meses; ultrassonografia seriada não mede resposta. Avaliar consumo de álcool.`),
 
     exame("/hepatites.ex", "Sorologias de hepatites virais (rastreio) · Z11.5",
 `Solicito:
@@ -1511,7 +1511,7 @@ Orientações:
 
 {note}{formmenu: name=Antibiótico; default=Amoxicilina + clavulanato; Metronidazol; Ciprofloxacino}{endnote}{if: Antibiótico contains 'Amoxicilina'}1. Amoxicilina 875 mg + clavulanato de potássio 125 mg (Clavulin BD, genérico) ........ 20 comprimidos
    Tomar 1 comprimido de 12 em 12 horas, por 10 dias.{elseif: Antibiótico contains 'Metronidazol'}1. Metronidazol 250 mg (Flagyl, genérico) ........ 30 comprimidos
-   Tomar 1 comprimido de 8 em 8 horas, por 10 dias. Não ingerir álcool até 48 h após o término.{else}1. Ciprofloxacino 500 mg (Cipro, genérico) ........ 20 comprimidos
+   Tomar 1 comprimido de 8 em 8 horas, por 10 dias. Não ingerir álcool até 72 h após o término.{else}1. Ciprofloxacino 500 mg (Cipro, genérico) ........ 20 comprimidos
    Tomar 1 comprimido de 12 em 12 horas, por 10 dias.{endif}
 
 2. Probiótico 20 bilhões UFC ........ 30 doses
@@ -1525,11 +1525,11 @@ Orientações:
 `Supercrescimento intestinal de metanogênicos (IMO). Arqueias produtoras de metano (Methanobrevibacter smithii) lentificam o trânsito e causam constipação e distensão. Diagnóstico: metano ≥ 10 ppm em qualquer momento do teste respiratório. Tratamento combinado, pois a rifaximina isolada tem resposta baixa. Neomicina oral não é comercializada no Brasil; usa-se metronidazol em associação.`,
 `Uso oral
 
-1. Rifaximina 550 mg (Xifaxan ou genérico) ........ 28 comprimidos
-   Tomar 1 comprimido de 12 em 12 horas, por 14 dias.
+1. Rifaximina 550 mg (Xifaxan ou genérico) ........ 42 comprimidos
+   Tomar 1 comprimido de 8 em 8 horas, por 14 dias.
 
 2. Metronidazol 250 mg (Flagyl, genérico) ........ 42 comprimidos
-   Tomar 1 comprimido de 8 em 8 horas, por 14 dias. Não ingerir álcool até 48 h após o término.
+   Tomar 1 comprimido de 8 em 8 horas, por 14 dias. Não ingerir álcool até 72 h após o término.
 
 3. Macrogol 3350 + eletrólitos (Muvinlax) ........ 1 caixa
    Diluir 1 sachê em 125 mL de água, 1 a 2 vezes ao dia, ajustar para fezes macias.
@@ -1724,16 +1724,16 @@ Orientações:
 - Ler rótulos: lactose aparece em pães, embutidos e medicamentos.`),
 
     tratamento("/dispepsia", "Dispepsia funcional — IBP + procinético (escolha IBP e procinético na janela)",
-`Dispepsia funcional, Roma IV: plenitude pós-prandial, saciedade precoce, dor ou queimação epigástrica, há 3 meses com início há 6 meses ou mais, sem lesão estrutural na EDA. Subtipos: síndrome do desconforto pós-prandial (plenitude e saciedade → procinético) e síndrome da dor epigástrica (dor e queimação → IBP). Pesquisar e erradicar H. pylori. EDA se idade ≥ 40 anos ou sinais de alarme (/dispepsia.ex). Domperidona alarga o QT: evitar em cardiopata, QT longo ou com claritromicina, ondansetrona, azólicos ou antiarrítmicos; bromoprida é alternativa. Refratária em 8 semanas: amitriptilina 10-25 mg à noite (nortriptilina no idoso) ou buspirona 10 mg 3x/dia antes das refeições (receita de controle especial C1 em 2 vias).`,
+`Dispepsia funcional, Roma IV: plenitude pós-prandial, saciedade precoce, dor ou queimação epigástrica, há 3 meses com início há 6 meses ou mais, sem lesão estrutural na EDA. Subtipos: síndrome do desconforto pós-prandial (plenitude e saciedade → procinético) e síndrome da dor epigástrica (dor e queimação → IBP). Pesquisar e erradicar H. pylori. EDA se idade ≥ 40 anos ou sinais de alarme (/dispepsia.ex). Procinético padrão: bromoprida (risco extrapiramidal: evitar no idoso frágil e na doença de Parkinson). Domperidona alarga o QT: no máximo 7 dias (EMA) e evitar em cardiopata, QT longo ou com claritromicina, ondansetrona, azólicos ou antiarrítmicos. Refratária em 8 semanas: amitriptilina 10-25 mg à noite (nortriptilina no idoso) ou buspirona 10 mg 3x/dia antes das refeições (receita de controle especial C1 em 2 vias).`,
 `Uso oral
 
 {note}{formmenu: name=IBP; default=Dexlansoprazol 30 mg (Dexilant); Pantoprazol 40 mg (econômico)}{endnote}{if: IBP contains 'Pantoprazol'}1. Pantoprazol 40 mg (Pantozol, genérico) ........ 60 comprimidos
    Tomar 1 comprimido 30 minutos antes do café da manhã, por 60 dias.{else}1. Dexlansoprazol 30 mg (Dexilant) ........ 2 caixas com 30 cápsulas
    Tomar 1 cápsula pela manhã, em jejum, por 60 dias.{endif}
 
-{note}{formmenu: name=Procinético; default=Domperidona 10 mg; Bromoprida 10 mg}{endnote}{if: Procinético contains 'Bromoprida'}2. Bromoprida 10 mg (Digesan, genérico) ........ 30 cápsulas
-   Tomar 1 cápsula 15 minutos antes do jantar, por 30 dias. Máximo de 3 cápsulas ao dia.{else}2. Domperidona 10 mg (Motilium, genérico) ........ 30 comprimidos
-   Tomar 1 comprimido 15 minutos antes do jantar, por 30 dias. Máximo de 3 comprimidos ao dia.{endif}
+{note}{formmenu: name=Procinético; default=Bromoprida 10 mg; Domperidona 10 mg (máximo 7 dias)}{endnote}{if: Procinético contains 'Bromoprida'}2. Bromoprida 10 mg (Digesan, genérico) ........ 30 cápsulas
+   Tomar 1 cápsula 15 minutos antes do jantar, por 30 dias. Máximo de 3 cápsulas ao dia.{else}2. Domperidona 10 mg (Motilium, genérico) ........ 1 caixa
+   Tomar 1 comprimido 15 minutos antes do jantar, por no máximo 7 dias. Máximo de 3 comprimidos ao dia.{endif}
 
 3. Probiótico 20 bilhões UFC ........ 30 doses
    Tomar 1 dose ao dia, por 30 dias.
@@ -1749,32 +1749,58 @@ Orientações:
 - Retorno em 8 semanas.`),
 
     tratamento("/hp.quad", "H. pylori — quádrupla com bismuto 14 dias (1ª linha, V Consenso)",
-`Erradicação do Helicobacter pylori com quádrupla com bismuto, 1ª linha preferencial do V Consenso Brasileiro (2026), por 14 dias. Independe da resistência à claritromicina; indicada também em quem já usou macrolídeo ou tem alergia à penicilina. Bismuto e tetraciclina costumam exigir farmácia de manipulação ou têm disponibilidade irregular: confirmar antes. Tetraciclina é contraindicada na gestação e abaixo de 8 anos. Metronidazol interage com varfarina e lítio. Antibióticos: receita em 2 vias. Controle de cura obrigatório (/hp.cura).`,
+`Erradicação do Helicobacter pylori com quádrupla com bismuto, 1ª linha preferencial do V Consenso Brasileiro (2026), por 14 dias. Independe da resistência à claritromicina; indicada também em quem já usou macrolídeo ou tem alergia à penicilina. Bismuto e tetraciclina costumam exigir farmácia de manipulação ou têm disponibilidade irregular: confirmar antes. Tetraciclina é contraindicada na gestação e abaixo de 8 anos. Metronidazol interage com varfarina e lítio. Antibióticos: receita em 2 vias. Doses do V Consenso: bismuto 240 mg 12/12 h, metronidazol 400-500 mg 6/6 h, tetraciclina 500 mg 6/6 h, por 10 a 14 dias. Vonoprazana 20 mg 12/12 h pode substituir o IBP. Controle de cura obrigatório (/hp.cura).`,
 `Uso oral
 
 1. Pantoprazol 40 mg (Pantozol, genérico) ........ 28 comprimidos
    Tomar 1 comprimido 30 minutos antes do café da manhã e 30 minutos antes do jantar, por 14 dias.
 
-2. Subcitrato de bismuto coloidal 120 mg, cápsula (manipulado) ........ 56 cápsulas
-   Tomar 1 cápsula 4 vezes ao dia (após café, almoço, jantar e ao deitar), por 14 dias.
+2. Subcitrato de bismuto coloidal 240 mg, cápsula (manipulado) ........ 28 cápsulas
+   Tomar 1 cápsula de 12 em 12 horas, 30 minutos antes do café da manhã e do jantar, por 14 dias.
 
 3. Cloridrato de tetraciclina 500 mg (genérico) ........ 56 cápsulas
    Tomar 1 cápsula 4 vezes ao dia, com água, por 14 dias. Não tomar com leite, antiácido, ferro ou cálcio (intervalo de 2 horas).
 
-4. Metronidazol 400 mg (Flagyl, genérico) ........ 42 comprimidos
-   Tomar 1 comprimido de 8 em 8 horas, após as refeições, por 14 dias.
+4. Metronidazol 400 mg (Flagyl, genérico) ........ 56 comprimidos
+   Tomar 1 comprimido de 6 em 6 horas, após as refeições e ao deitar, por 14 dias.
 
 5. Probiótico 20 bilhões UFC ........ 30 doses
    Tomar 1 dose ao dia, 2 horas longe dos antibióticos, por 30 dias.
 
 Orientações:
-- Não ingerir álcool durante o tratamento e até 48 horas após o metronidazol.
+- Não ingerir álcool durante o tratamento e até 72 horas após o metronidazol.
 - O bismuto escurece as fezes e a língua; é esperado.
 - Tetraciclina: tomar sentado ou em pé, sem deitar por 30 minutos; evitar sol.
 - Controle de cura: teste respiratório com ureia ou antígeno fecal, 4 semanas ou mais após o fim dos antibióticos, com IBP suspenso 14 dias antes.`),
 
+    {
+      shortcut: "/bismuto",
+      label: "Bismuto Manipulação",
+      folder: RX,
+      text:
+`PRESCRIÇÃO MÉDICA – MANIPULAÇÃO
+
+USO ORAL
+
+1. Subcitrato de bismuto coloidal .......... 240 mg (expresso em Bi2O3)
+   Excipiente compatível q.s.p. .......... 1 cápsula
+   Forma farmacêutica: cápsula de liberação imediata
+   Manipular: 28 (vinte e oito) cápsulas
+
+   Posologia: tomar 1 cápsula por via oral, 30 minutos antes do café da manhã e 30 minutos antes do jantar, durante 14 dias, junto com os demais medicamentos do tratamento.
+
+À farmácia: dose expressa em óxido de bismuto (Bi2O3); conferir a equivalência do insumo pelo certificado de análise. Não substituir por subsalicilato ou subnitrato de bismuto sem autorização do prescritor.
+
+RECOMENDAÇÕES AO PACIENTE
+- O bismuto ajuda a eliminar a bactéria H. pylori e protege a mucosa do estômago.
+- Use junto com os outros medicamentos prescritos, durante os 14 dias, mesmo que os sintomas melhorem.
+- Fezes e língua escurecidas são esperadas e desaparecem após o fim do tratamento.
+- Não tome leite nem antiácidos nos 30 minutos antes e depois da cápsula.
+- Não prolongue o uso por conta própria.
+- Procure atendimento imediatamente se tiver fezes pretas, pegajosas e com mau cheiro acompanhadas de tontura ou fraqueza, ou vômitos com sangue.`
+    },
     tratamento("/hp.tripla", "H. pylori — tríplice padrão 14 dias (opção de somar bismuto na janela)",
-`Erradicação do Helicobacter pylori com tríplice padrão por 14 dias. Usar apenas se o paciente nunca usou claritromicina ou outro macrolídeo (azitromicina, eritromicina) e não tem alergia à penicilina. O V Consenso prefere a versão otimizada (somar bismuto). A apresentação pronta Pyloripac 14 blisters (lansoprazol + claritromicina + amoxicilina) substitui os itens de amoxicilina, claritromicina e IBP. Claritromicina alarga o QT e interage com estatinas, domperidona e varfarina. Controle de cura obrigatório (/hp.cura).`,
+`Erradicação do Helicobacter pylori com tríplice padrão por 14 dias. Usar apenas se o paciente nunca usou claritromicina ou outro macrolídeo (azitromicina, eritromicina) e não tem alergia à penicilina. O V Consenso prefere a versão otimizada (somar bismuto). A apresentação pronta Pyloripac 14 blisters (lansoprazol + claritromicina + amoxicilina) substitui os itens de amoxicilina, claritromicina e IBP. Claritromicina alarga o QT e interage com estatinas, domperidona e varfarina. Outra alternativa do V Consenso: terapia dupla com vonoprazana 20 mg 12/12 h + amoxicilina 1 g 8/8 h por 14 dias. Controle de cura obrigatório (/hp.cura).`,
 `{formtoggle: name=Somar bismuto (versão otimizada); default=no}{endformtoggle}Uso oral
 
 1. Amoxicilina 500 mg (Amoxil, genérico) ........ 56 cápsulas
@@ -1786,8 +1812,8 @@ Orientações:
 3. Pantoprazol 40 mg (Pantozol, genérico) ........ 28 comprimidos
    Tomar 1 comprimido 30 minutos antes do café da manhã e 30 minutos antes do jantar, por 14 dias.
 
-{if: Somar bismuto (versão otimizada)}4. Subcitrato de bismuto coloidal 120 mg, cápsula (manipulado) ........ 56 cápsulas
-   Tomar 1 cápsula 4 vezes ao dia (após café, almoço, jantar e ao deitar), por 14 dias.
+{if: Somar bismuto (versão otimizada)}4. Subcitrato de bismuto coloidal 240 mg, cápsula (manipulado) ........ 28 cápsulas
+   Tomar 1 cápsula de 12 em 12 horas, 30 minutos antes do café da manhã e do jantar, por 14 dias.
 
 5. Probiótico 20 bilhões UFC ........ 30 doses{else}4. Probiótico 20 bilhões UFC ........ 30 doses{endif}
    Tomar 1 dose ao dia, 2 horas longe dos antibióticos, por 30 dias.
@@ -1860,7 +1886,7 @@ Orientações:
    Dose única, em jejum, conforme o peso: 15 a 24 kg: 1/2 comprimido; 25 a 35 kg: 1; 36 a 50 kg: 1 e 1/2; 51 a 65 kg: 2; 66 a 79 kg: 2 e 1/2; 80 kg ou mais: 3. Repetir a mesma dose em 7 dias.
 
 Orientações:
-- Não ingerir álcool até 48 horas após o secnidazol.
+- Não ingerir álcool até 4 dias após o secnidazol.
 - Tratar os contactantes da casa se houver oxiúros (prurido anal).
 - Lavar bem frutas e verduras, beber água filtrada, cortar as unhas.`),
 
@@ -1913,7 +1939,7 @@ Orientações:
 - Retorno em 6 a 8 semanas.`),
 
     tratamento("/esteatose", "Esteatose hepática (MASLD) — perda de peso 7-10% + silimarina coadjuvante",
-`Doença hepática esteatótica associada à disfunção metabólica (MASLD). Esteatose no ultrassom com pelo menos 1 fator metabólico (sobrepeso, glicemia alterada, hipertensão, triglicérides alto ou HDL baixo). O único tratamento com benefício comprovado é perder 7 a 10% do peso. Estratificar fibrose pelo FIB-4 (/fib4): ≥ 1,3 pede elastografia. Silimarina é coadjuvante, sem efeito comprovado sobre fibrose. Diabético ou obeso: considerar agonista de GLP-1 (semaglutida, tirzepatida) ou pioglitazona com o endocrinologista.`,
+`Doença hepática esteatótica associada à disfunção metabólica (MASLD). Esteatose no ultrassom com pelo menos 1 fator metabólico (sobrepeso, glicemia alterada, hipertensão, triglicérides alto ou HDL baixo). O único tratamento com benefício comprovado é perder 7 a 10% do peso. Estratificar fibrose pelo FIB-4 (/fib4): ≥ 1,3 pede elastografia. Silimarina é coadjuvante, sem efeito comprovado sobre fibrose. Diabético ou obeso: considerar agonista de GLP-1 (semaglutida, tirzepatida) ou pioglitazona com o endocrinologista; semaglutida 2,4 mg tem aprovação regulatória para esteato-hepatite (MASH) com fibrose F2-F3.`,
 `Uso oral
 
 1. Silimarina 200 mg (Steaton) ........ 90 dias de tratamento
@@ -1926,7 +1952,7 @@ Orientações:
 - Suspender ou reduzir ao máximo o álcool.
 - Café sem açúcar (2 a 3 xícaras/dia) é permitido e pode proteger o fígado.
 - Controlar diabetes, pressão e colesterol.
-- Repetir ultrassonografia de abdome em 90 dias.`),
+- Reavaliar enzimas hepáticas, perfil metabólico e FIB-4 em 6 meses.`),
 
     tratamento("/anemia.ferro", "Anemia ferropriva leve — ferro oral 90 dias (escolha versão SUS na janela)",
 `Anemia ferropriva leve (ferritina baixa, hemoglobina pouco reduzida). Repor ferro por 90 dias e manter mais 3 meses após normalizar a hemoglobina para recompor o estoque. Investigar sempre a causa: perda menstrual, dieta, má absorção (celíaca, H. pylori, IBP crônico) ou perda digestiva oculta. Homem ou mulher pós-menopausa: EDA e colonoscopia (/anemia.gi).`,
@@ -1936,7 +1962,7 @@ Orientações:
    Tomar 1 comprimido ao dia ou em dias alternados, em jejum, com suco de laranja, por 90 dias.{else}1. Ferro polimaltosado 100 mg de ferro elementar (Noripurum, genérico) ........ 90 comprimidos
    Tomar 1 comprimido mastigável ao dia, após o almoço, por 90 dias.{endif}
 
-2. Mecobalamina 1.000 mcg, sublingual ........ 30 comprimidos
+2. Mecobalamina 1.000 mcg, sublingual (somente se B12 baixa) ........ 30 comprimidos
    Dissolver 1 comprimido sob a língua, 1 vez ao dia, por 30 dias.
 
 Orientações:
@@ -2502,20 +2528,20 @@ Orientações:
 - Medir a pressão arterial nas primeiras semanas.
 - Retorno em 8 semanas.`),
 
-    tratamentoGer("/desmame.bzd", "Desmame gradual de benzodiazepínico (redução de 25% a cada 2 semanas)",
-`Desprescrição de benzodiazepínico no idoso (Beers: quedas, fraturas, déficit cognitivo, delirium, acidentes). Redução gradual de cerca de 25% da dose inicial a cada 2 semanas; se houver sintomas de abstinência, alongar cada etapa (especialmente as finais) por mais 2 semanas. Não suspender abruptamente (risco de convulsão). Associar higiene do sono e terapia cognitivo-comportamental para insônia (/sono). Receita de controle especial (B1) se mantido.`,
+    tratamentoGer("/desmame.bzd", "Desmame gradual de benzodiazepínico (redução de 25% a cada 4 semanas)",
+`Desprescrição de benzodiazepínico no idoso (Beers: quedas, fraturas, déficit cognitivo, delirium, acidentes). Redução gradual de no máximo 25% da dose a cada 4 semanas (diretriz conjunta de desmame de benzodiazepínicos, 2025: 5 a 10% a cada 2 a 4 semanas, nunca acima de 25% em 2 semanas); se houver sintomas de abstinência, alongar ou pausar a etapa. Não suspender abruptamente (risco de convulsão). Associar higiene do sono e terapia cognitivo-comportamental para insônia (/sono). Receita de controle especial (B1) se mantido.`,
 `DESMAME DE {formtext: name=Benzodiazepínico em uso; default=Clonazepam 2 mg}
 Dose atual: {formtext: name=Dose atual; default=1 comprimido à noite}
 
-- Semanas 1 e 2: reduzir para 3/4 da dose atual.
-- Semanas 3 e 4: reduzir para 1/2 da dose atual.
-- Semanas 5 e 6: reduzir para 1/4 da dose atual.
-- Semanas 7 e 8: 1/4 da dose em noites alternadas.
-- A partir da semana 9: suspender.
+- Semanas 1 a 4: reduzir para 3/4 da dose atual.
+- Semanas 5 a 8: reduzir para 1/2 da dose atual.
+- Semanas 9 a 12: reduzir para 1/4 da dose atual.
+- Semanas 13 a 16: 1/4 da dose em noites alternadas.
+- A partir da semana 17: suspender.
 
 Orientações:
 - Ansiedade, insônia ou irritabilidade leves nas primeiras noites de cada redução são esperadas e passam.
-- Se os sintomas forem fortes, manter a dose da etapa por mais 2 semanas antes de reduzir de novo.
+- Se os sintomas forem fortes, manter a dose da etapa por mais 2 a 4 semanas antes de reduzir de novo.
 - Não tomar bebida alcoólica. Não suspender de uma vez.
 - Seguir as orientações de higiene do sono.
 - Retorno em 4 semanas.`),
@@ -2768,10 +2794,10 @@ Melhoras e excelente semana!{cursor}`
   // Ao subir LIBRARY_VERSION, acrescente em LIBRARY_HISTORY as impressões digitais (fingerprint) de todos os
   // atalhos padrão da versão que está saindo. Um atalho salvo pelo médico só é trocado pela versão nova se for
   // idêntico a algum padrão antigo — ou seja, se nunca foi editado. Edições pessoais nunca são sobrescritas.
-  const LIBRARY_VERSION = 5;
+  const LIBRARY_VERSION = 6;
   const LIBRARY_HISTORY = new Set(
-    // v2 (até nov/2026), v3 e v4 (dez/2026)
-    ["6d812a22", "f9d80078", "fb0a3f67", "a112b12b", "e320ef5c", "550d5995", "504191bc", "d61ab3a1", "c44cc1a7", "c464183b", "b558bcff", "15bd1bbd", "e11c3ba9", "7ff27384", "ff8c3fac", "2e31008e", "e609bc72", "5d5cd122", "3754831c", "ad71171d", "6f4985ee", "80b2e302", "52633c90", "bd9bea6d", "791ce4d1", "853dbd9a", "70457424", "cbaf5300", "5de9d425", "44ae9006", "fd2812a0", "9606cd9f", "32365e3c", "8a9f00ba", "18209124", "0fc998aa", "0f3cb0bf", "c502fa7d", "bc2ada3c", "1abaa073", "4b7e39ea", "0720dac9", "306e9c97", "cbd86e9c", "bb883fe6", "87372606", "acad6114", "4f93e135", "0c6e9abf", "1112dd90", "1ea13913", "2a86a28a", "3a9e0e61", "1fe59a9f", "594d32bd", "95298569", "3b9bc215", "a3defb09", "f9cc9b10", "b5a88d8a", "3a2c12c9", "444077f9", "775ca213", "acbc0c81", "8dfac216", "97e06efa", "8f2884ce", "1618cb31", "6aeec46c", "a7754c6e", "e82e68cb", "be52fcfa", "9db94d06", "a09c9c6e", "2b7dd7bb", "152065b3", "1fb447f0", "71a445f1", "4ecb2235", "93b8af2e", "9f89148a", "b071efc5", "c387e626", "0c35f6dc", "139801f9", "5e51fdaa", "c5709b6a", "18dacaaf", "26887426", "009480dd", "218d94b7", "91ef959c", "f727cb14", "afe87649", "29bb5581", "6ade050c", "c0d92728", "f55d64eb", "ef5d4cff", "97d85bd6", "f28facae", "b96ccbb3", "c3b5ba18", "74e4c9d1", "5a3cf888", "53813347", "3ee6ea51", "47ae76f8", "a0755ff5", "cf6bacd6", "6994a0ad", "98d982ba", "729e4c44", "0d4ca6eb", "c5db64b7", "9a80e17a", "905739e4", "72bc5615", "2090cb27", "6e34e881", "1af9bcd8", "48ab75bd", "befbc589", "682db346", "8675780f", "64537cae", "0f1daf7e", "856bd1f7", "3d29591a", "4a28f97d", "e4cc48f5"]
+    // v2 (até nov/2026), v3, v4 e v5 (dez/2026)
+    ["6d812a22", "f9d80078", "fb0a3f67", "a112b12b", "e320ef5c", "550d5995", "504191bc", "d61ab3a1", "c44cc1a7", "c464183b", "b558bcff", "15bd1bbd", "e11c3ba9", "7ff27384", "ff8c3fac", "2e31008e", "e609bc72", "5d5cd122", "3754831c", "ad71171d", "6f4985ee", "80b2e302", "52633c90", "bd9bea6d", "791ce4d1", "853dbd9a", "70457424", "cbaf5300", "5de9d425", "44ae9006", "fd2812a0", "9606cd9f", "32365e3c", "8a9f00ba", "18209124", "0fc998aa", "0f3cb0bf", "c502fa7d", "bc2ada3c", "1abaa073", "4b7e39ea", "0720dac9", "306e9c97", "cbd86e9c", "bb883fe6", "87372606", "acad6114", "4f93e135", "0c6e9abf", "1112dd90", "1ea13913", "2a86a28a", "3a9e0e61", "1fe59a9f", "594d32bd", "95298569", "3b9bc215", "a3defb09", "f9cc9b10", "b5a88d8a", "3a2c12c9", "444077f9", "775ca213", "acbc0c81", "8dfac216", "97e06efa", "8f2884ce", "1618cb31", "6aeec46c", "a7754c6e", "e82e68cb", "be52fcfa", "9db94d06", "a09c9c6e", "2b7dd7bb", "152065b3", "1fb447f0", "71a445f1", "4ecb2235", "93b8af2e", "9f89148a", "b071efc5", "c387e626", "0c35f6dc", "139801f9", "5e51fdaa", "c5709b6a", "18dacaaf", "26887426", "009480dd", "218d94b7", "91ef959c", "f727cb14", "afe87649", "29bb5581", "6ade050c", "c0d92728", "f55d64eb", "ef5d4cff", "97d85bd6", "f28facae", "b96ccbb3", "c3b5ba18", "74e4c9d1", "5a3cf888", "53813347", "3ee6ea51", "47ae76f8", "a0755ff5", "cf6bacd6", "6994a0ad", "98d982ba", "729e4c44", "0d4ca6eb", "c5db64b7", "9a80e17a", "905739e4", "72bc5615", "2090cb27", "6e34e881", "1af9bcd8", "48ab75bd", "befbc589", "682db346", "8675780f", "64537cae", "0f1daf7e", "856bd1f7", "3d29591a", "4a28f97d", "e4cc48f5", "7cce6d12", "886b2db2", "96987b56", "ec9a6cdb", "7d94f097", "3fcf6338", "5d3a0bac", "cfedfca2", "bde41c2b", "bc632703", "2109951d", "a4a1fc71", "a352f022", "b148aadc", "dbab8925", "73f42227", "7a1bb1b5", "ed7c7af8", "2affd274", "6d131c40", "76680135", "0b9b7323", "8e0c3519", "87679374", "cb8a8373", "7dc2cdda", "9c56de7c", "6e9f8ee7", "34c253fa", "5aa561f8", "f89f8c91", "3f61596e", "ea45d86d", "51df4ae3", "7f9d28c7", "76e6c7eb"]
   );
 
   function fingerprint(s) {
@@ -2794,7 +2820,8 @@ Melhoras e excelente semana!{cursor}`
       const idx = snippets.findIndex((x) => x && x.shortcut === st.shortcut);
       if (idx < 0) {
         if (!addMissing) continue;
-        if (deleted[`sc:${st.shortcut.toLowerCase()}`]) continue; // o médico excluiu: não traz de volta
+        // o médico excluiu (pelo código ou pelo identificador): não traz de volta
+        if (deleted[`sc:${st.shortcut.toLowerCase()}`] || deleted[`starter_${st.shortcut.replace(/[^a-z0-9]/gi, "")}`]) continue;
         snippets.push({
           id: `starter_${st.shortcut.replace(/[^a-z0-9]/gi, "")}`,
           ...st,
