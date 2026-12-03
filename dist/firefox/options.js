@@ -196,6 +196,20 @@ async function start() {
   if ($("cloudSyncOn")) $("cloudSyncOn").checked = settings.cloudSync !== false;
   if ($("cloudKey")) $("cloudKey").value = settings.cloudKey || DEFAULT_CLOUD_KEY;
   $("patientEverywhere").checked = !!settings.patientEverywhere;
+  $("spaceOnly").checked = settings.spaceOnly !== false;
+
+  // Assinatura salva com especialidade mas sem RQE: troca a linha da especialidade por "Médico" (Res. CFM 2.336/2023)
+  {
+    const sig = settings.signature ?? {};
+    const esp = (sig.esp || "").trim();
+    const a = snippets.find((x) => x.shortcut === "/assinatura");
+    if (esp && !(sig.rqe || "").trim() && a && !a.rich && a.text.includes(`\n${esp}\n`)) {
+      a.text = a.text.replace(`\n${esp}\n`, "\nMédico\n");
+      a.edited = Date.now();
+      await storageLocal.set({ snippets });
+      setTimeout(() => scheduleCloudPush(), 0);
+    }
+  }
   $("blocked").value = (settings.blockedSites ?? []).join(", ");
 
   const tipHidden = !!data.tipHidden;
@@ -382,6 +396,12 @@ if (rawApi?.storage?.onChanged) {
 
 function showSync(state) {
   const el = $("syncState");
+  // A conta do navegador tem limite de 90 KB; com a nuvem do app ligada, os PCs continuam sincronizados por ela
+  if (state?.tooBig && settings.cloudSync !== false) {
+    el.classList.remove("bad");
+    el.textContent = "☁️ Sincronizado na nuvem (todos os PCs)";
+    return;
+  }
   el.classList.toggle("bad", !!state && !state.ok && !state.off);
   if (!state || state.off) {
     el.textContent = settings.sync === false ? "Local (sinc. desligada)" : "100% Local & Privado";
@@ -1233,9 +1253,10 @@ $("delete").addEventListener("blur", resetDelete);
 // ---- Configurações e Assinatura Médica ----
 function buildSignatureText(sig) {
   const nome = (sig.nome || "").trim() || "Dr. Roberto Willamy Arcanjo Rego Filho";
-  const esp = (sig.esp || "").trim() || "Clínica Médica · Gastroenterologia · Geriatria";
   const crm = (sig.crm || "").trim() || "_______________";
   const rqe = (sig.rqe || "").trim();
+  // Especialidade só pode ser anunciada com RQE (Resolução CFM 2.336/2023); sem RQE, sai "Médico"
+  const esp = rqe ? (sig.esp || "").trim() || "Médico" : "Médico";
   const extra = (sig.extra || "").trim();
   const lines = [
     "__________________________________________",
@@ -1250,7 +1271,7 @@ function buildSignatureText(sig) {
 function loadSignatureForm() {
   const sig = settings.signature ?? {};
   $("sigNome").value = sig.nome || "Dr. Roberto Willamy Arcanjo Rego Filho";
-  $("sigEsp").value = sig.esp ?? "Clínica Médica · Gastroenterologia · Geriatria";
+  $("sigEsp").value = sig.esp ?? "";
   $("sigCrm").value = sig.crm ?? "";
   $("sigRqe").value = sig.rqe ?? "";
   $("sigExtra").value = sig.extra ?? "";
@@ -1315,6 +1336,7 @@ $("cloudSyncNow")?.addEventListener("click", async () => {
   toast(ok ? "Sincronizado com a nuvem em todos os computadores!" : "Não foi possível conectar à nuvem agora.");
 });
 $("patientEverywhere").addEventListener("change", saveSettings);
+$("spaceOnly").addEventListener("change", saveSettings);
 $("blocked").addEventListener("change", saveSettings);
 $("themeSelect").addEventListener("change", () => {
   applyTheme($("themeSelect").value);
@@ -1336,6 +1358,7 @@ async function saveSettings() {
     cloudSync: $("cloudSyncOn") ? $("cloudSyncOn").checked : true,
     cloudKey: ($("cloudKey")?.value || DEFAULT_CLOUD_KEY).trim(),
     patientEverywhere: $("patientEverywhere").checked,
+    spaceOnly: $("spaceOnly").checked,
     theme: $("themeSelect").value || "auto",
     blockedSites,
   };
