@@ -127,26 +127,9 @@ async function setState(state) {
   await api.storage.local.set({ syncState: { ...state, checked: Date.now() } });
 }
 
-function stamp(s) {
-  return s?.edited ?? s?.created ?? 0;
-}
-
 function merge(local, localDeleted, remote, remoteDeleted) {
-  const deleted = { ...(localDeleted ?? {}) };
-  for (const [id, at] of Object.entries(remoteDeleted ?? {})) deleted[id] = Math.max(deleted[id] ?? 0, at);
-  const byKey = new Map();
-  const keyFor = (s) => (s.shortcut ? `sc:${s.shortcut.trim().toLowerCase()}` : `id:${s.id}`);
-  for (const s of [...(local ?? []), ...(remote ?? [])]) {
-    if (!s) continue;
-    const k = keyFor(s);
-    const have = byKey.get(k);
-    if (!have || stamp(s) > stamp(have)) byKey.set(k, s);
-  }
-  const snippets = [...byKey.values()].filter((s) => {
-    const delAt = Math.max(deleted[s.id] ?? 0, s.shortcut ? (deleted[`sc:${s.shortcut.trim().toLowerCase()}`] ?? 0) : 0);
-    return !(delAt >= stamp(s));
-  });
-  return { snippets, deleted };
+  const lib = globalThis.ARCANJO_LIBRARY;
+  return lib.merge(local, localDeleted, remote, remoteDeleted);
 }
 
 async function pullCloud() {

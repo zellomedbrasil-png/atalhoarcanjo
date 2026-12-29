@@ -2846,6 +2846,69 @@ Melhoras e excelente semana!{cursor}`
     return result;
   }
 
+  // ---- Sincronização: identificadores únicos e mescla por identificador ----
+  const stampOf = (s) => s?.edited ?? s?.created ?? 0;
+  const codeKey = (s) => {
+    const c = String(s?.shortcut ?? "").trim().toLowerCase();
+    return c && c !== "/" ? `sc:${c}` : "";
+  };
+
+  // Atalhos que ficaram com o mesmo identificador (versões antigas da mescla criavam uma cópia a cada
+  // renomeação): o mais recente mantém o identificador, os outros ganham um derivado do código (igual em
+  // todos os computadores) e as cópias sem código ("/") são descartadas.
+  function repairIds(list) {
+    const groups = new Map();
+    for (const s of list ?? []) {
+      if (!s) continue;
+      if (!groups.has(s.id)) groups.set(s.id, []);
+      groups.get(s.id).push(s);
+    }
+    const out = [];
+    let changed = false;
+    for (const [id, g] of groups) {
+      if (g.length === 1) { out.push(g[0]); continue; }
+      changed = true;
+      g.sort((a, b) => stampOf(b) - stampOf(a) || String(a.shortcut).localeCompare(String(b.shortcut)));
+      out.push(g[0]);
+      for (const s of g.slice(1)) {
+        if (!codeKey(s)) continue;
+        out.push({ ...s, id: `${id}_${fingerprint({ shortcut: s.shortcut, label: "", folder: "", text: "" })}` });
+      }
+    }
+    return { list: out, changed };
+  }
+
+  // Mescla a lista local com a da nuvem. Cada atalho é casado pelo identificador (renomear o código não
+  // cria cópia); depois, entre identificadores diferentes com o mesmo código, fica o mais recente.
+  // keepIds: rascunhos abertos no editor que não podem sumir mesmo em branco.
+  function mergeLists(local, localDel, remote, remoteDel, { keepIds = [], isBlank = () => false } = {}) {
+    const deleted = { ...(localDel ?? {}) };
+    for (const [k, at] of Object.entries(remoteDel ?? {})) deleted[k] = Math.max(deleted[k] ?? 0, at);
+    const keep = new Set(keepIds);
+    const byId = new Map();
+    for (const s of [...repairIds(local).list, ...repairIds(remote).list]) {
+      if (!s || (isBlank(s) && !keep.has(s.id))) continue;
+      const have = byId.get(s.id);
+      if (!have || stampOf(s) > stampOf(have)) byId.set(s.id, s);
+    }
+    const byCode = new Map();
+    const result = [];
+    for (const s of byId.values()) {
+      const k = codeKey(s);
+      if (!k) { result.push(s); continue; }
+      const have = byCode.get(k);
+      if (!have || stampOf(s) > stampOf(have)) byCode.set(k, s);
+    }
+    result.push(...byCode.values());
+    const snippets = result.filter((s) => {
+      if (keep.has(s.id)) return true;
+      const k = codeKey(s);
+      const delAt = Math.max(deleted[s.id] ?? 0, k ? (deleted[k] ?? 0) : 0);
+      return delAt < stampOf(s);
+    });
+    return { snippets, deleted };
+  }
+
   root.MEDICAL_STARTERS = MEDICAL_STARTERS;
-  root.ARCANJO_LIBRARY = { version: LIBRARY_VERSION, fingerprint, upgrade: upgradeLibrary };
+  root.ARCANJO_LIBRARY = { version: LIBRARY_VERSION, fingerprint, upgrade: upgradeLibrary, repairIds, merge: mergeLists };
 })(typeof globalThis !== "undefined" ? globalThis : this);

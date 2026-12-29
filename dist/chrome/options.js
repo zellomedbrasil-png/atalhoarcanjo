@@ -138,10 +138,12 @@ async function start() {
   const data = await storageLocal.get([
     "snippets", "uses", "settings", "syncState", "clinicalPadDraft", "patientContext", "tipHidden", "deleted"
   ]);
-  const rawSnippets = data.snippets ?? [];
+  // Atalhos com identificador repetido (cópias de versões antigas da sincronização): separa antes de tudo
+  const repaired = globalThis.ARCANJO_LIBRARY?.repairIds(data.snippets ?? []);
+  const rawSnippets = repaired?.list ?? data.snippets ?? [];
   const localDel = data.deleted ?? {};
   // Remove quaisquer rascunhos em branco ("Sem título" / "(sem código)") e registra na lista de excluídos
-  let ghostCleaned = false;
+  let ghostCleaned = !!repaired?.changed;
   for (const s of rawSnippets) {
     if (isBlankGhost(s) && s?.id) {
       localDel[s.id] = Date.now();
@@ -258,27 +260,11 @@ function stampOf(s) {
 }
 
 function mergeWithCloud(localList, localDel, remoteList, remoteDel) {
-  const deleted = { ...(localDel ?? {}) };
-  for (const [k, at] of Object.entries(remoteDel ?? {})) {
-    deleted[k] = Math.max(deleted[k] ?? 0, at);
-  }
-  const byKey = new Map();
-  const keyFor = (s) => (s.shortcut ? `sc:${s.shortcut.trim().toLowerCase()}` : `id:${s.id}`);
-  for (const s of [...(localList ?? []), ...(remoteList ?? [])]) {
-    if (!s || isBlankGhost(s)) continue;
-    const k = keyFor(s);
-    const prev = byKey.get(k);
-    if (!prev || stampOf(s) > stampOf(prev)) {
-      byKey.set(k, s);
-    }
-  }
-  const merged = [];
-  for (const s of byKey.values()) {
-    const delAt = Math.max(deleted[s.id] ?? 0, s.shortcut ? (deleted[`sc:${s.shortcut.trim().toLowerCase()}`] ?? 0) : 0);
-    if (delAt >= stampOf(s)) continue;
-    merged.push(s);
-  }
-  return { snippets: merged, deleted };
+  // Mescla por identificador (ver medical-starters.js); o rascunho aberto no editor nunca é descartado
+  return globalThis.ARCANJO_LIBRARY.merge(localList, localDel, remoteList, remoteDel, {
+    keepIds: activeView === "editor" && current ? [current] : [],
+    isBlank: isBlankGhost,
+  });
 }
 
 function activeCloudKey() {
